@@ -1,0 +1,10 @@
+layer,stock_findings,decision,change_scope,replacement_source,conflict_test,rollback,approval_record
+terrain,,,,,,,
+imagery,,,,,,,
+buildings_and_vegetation,,,,,,,
+ground_and_markings,,,,,,,
+parking_and_taxi_graph,,,,,,,
+runways_and_starts,,,,,,,
+aeronautical_lights,,,,,,,
+jetways_and_services,,,,,,,
+navigation_and_procedures,,,,,,,

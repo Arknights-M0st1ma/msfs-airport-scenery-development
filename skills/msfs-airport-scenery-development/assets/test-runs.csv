@@ -1,0 +1,1 @@
+case_id,artifact_sha256,commit,variant,sdk_build,sim_build,nav_cycle,addons,aircraft,load,camera,weather_and_time,steps,expected,observed,status,evidence_path,issue

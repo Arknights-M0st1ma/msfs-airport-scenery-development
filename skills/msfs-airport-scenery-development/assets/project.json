@@ -1,0 +1,14 @@
+{
+  "project_id": "",
+  "mode": "",
+  "airport_ident": null,
+  "epoch": null,
+  "scope": [],
+  "baseline": {"commit": null, "variant": null, "sim_build": null, "sdk_build": null, "nav_cycle": null},
+  "delivery": {"project_xml": null, "package_id": null, "version": null, "target": null},
+  "coordinates": {"horizontal_crs": null, "vertical_datum": null, "height_unit": null, "geoid_model": null, "origin": null, "axis_true_deg": null, "positive_cross_axis": null, "points": []},
+  "budgets": {"target_hardware": null, "camera_set": [], "frame_time_ms": null, "texture_mib": null},
+  "variants": [],
+  "dependencies": [],
+  "open_questions": []
+}

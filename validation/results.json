@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0",
+  "os": "Windows",
+  "python": "3.9.13",
+  "fixture": "synthetic",
+  "passed": 25,
+  "cases": [
+    "refuse second initialization",
+    "init enhance",
+    "init port",
+    "original record",
+    "unknown permission blocked",
+    "dependency without terms blocked",
+    "three independent control points",
+    "axis bearing and length",
+    "mirror error detected",
+    "active SDK inputs",
+    "source budget counts",
+    "no local route",
+    "unresolved jetway",
+    "missing local light preset",
+    "Invalid square heightmap",
+    "missing image",
+    "buffer mismatch",
+    "triangle count",
+    "restored inputs",
+    "compiler error despite clean inventory",
+    "wrong size",
+    "Duplicate",
+    "Invalid package path",
+    "isolated ZIP readback",
+    "no overwrite"
+  ],
+  "excluded": [
+    "SDK compilation",
+    "simulator and AI",
+    "GSX",
+    "actual visuals",
+    "publication"
+  ]
+}
