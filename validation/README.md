@@ -29,7 +29,7 @@ python -B -S skills/msfs-airport-scenery-development/scripts/selftest.py ../skil
 $name = 'msfs-airport-scenery-development'
 $zip = "$name.zip"
 if ((Test-Path $zip) -or (Test-Path "$zip.sha256")) { throw 'Output exists' }
-git archive --format=zip --prefix="$name/" --output="$zip" "HEAD:skills/$name"
+git -c core.autocrlf=false archive --format=zip --prefix="$name/" --output="$zip" "HEAD:skills/$name"
 if ($LASTEXITCODE -ne 0) { throw 'Archive failed' }
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  $zip" | Set-Content -Encoding ascii "$zip.sha256"
