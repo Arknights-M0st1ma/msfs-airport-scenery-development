@@ -21,23 +21,11 @@
 
 ## Jetway integration
 
-Where jetways exist, fit one [stand](models.md#representative-stand). Remeasure each pivot, fixed axis, elevation difference and parked pose.
+Where jetways exist, fit one [stand](models.md#representative-stand). Remeasure each pivot, fixed axis, elevation difference and parked pose. On replacement preserve the accepted world-space interface and arm bearing. Change a shared stand or bridge for an add-on fault only after reproducing it against a passing control.
 
 - Label visual-only models static. Keep fixed connectors clear of moving sections.
 - For native bridges verify reach, installed container (e.g. `ASO_Jetway`), pivot, heading, interface and binding. Remove proxies.
-- For distinct geometry build and runtime-test authorized custom SimObject models, configuration, behaviors, LODs, IK and service binding together.
-
-### Custom motion and hood
-
-1. When adapting a working rig, preserve the fixed interface and parked arm in world space. Derive placement heading from the new local axis. Keep the stand, stop and aircraft data fixed as controls. Verify the intended bindings in the package and check an untouched stand.
-2. Trace the main chain through the telescoping sleeve to the head. Level the cabin against tunnel slope and swivel it independently. Match the secondary contact point to the visible sill edge. Put wheel lift on the ground lock and keep ground supports clear of cabin rotation. Check wheel radius, roll and steering. Follow passenger graph nodes through their moving parents at each LOD.
-3. For the six-channel Asobo hood, map each side's bend and deployment plus top horizontal and vertical motion from the selected exit to the installed templates and glTF tracks. Respect percentages, deployment angles, signed top offsets and rates. Compare targets, interpolation, times and values across source and compiled LODs. Replay asymmetric inputs through deploy, hold and release. Check pad continuity, travel and return to rest. Verify actual fuselage contact and door clearance in the simulator.
-
-### Reach across aircraft types
-
-1. Fit each stand's rig to the range of door positions. Group variants only after comparing datum, nose gear, usable passenger exit, sill height, door normal and hood inputs. Keep flyable configurations, references, AI proxies and generic door samples separate. Record missing exits and exclusions. Wingspan alone cannot establish access, especially with integral stairs or nearby propellers.
-2. Solve [spawn and nosewheel alignment](#stand-and-route-geometry) separately. Start with the native exit. Vary GSX nose and door offsets independently as sensitivity checks. For a level arm aligned with the door normal, use `head = door + outward unit normal × (arm length + approach gap)`. Reduce the gap to zero. Vary parking offsets, yaw, sill height and normal. Replay stow, approach, contact and return at rig rates on each LOD.
-3. Report extension and retraction margins, minimum sleeve overlap, joint limits and overshoot past the door plane. Check trim through the sleeve mouth and inner-end clearance at full compression. Consider unequal tube lengths if one stand needs a wider range. Sample tire edges and stair feet against local grade. Sweep the full width against adjacent bridges, obstacles and staged equipment. Separate failed targets and skipped replays from completed paths.
+- For distinct geometry use the [parametric rig](jetways.md#rig-and-art). Check the [stand fleet](jetways.md#stand-coverage) for every operational bridge, including stock containers. Record unavailable stock limits as unknown.
 
 ### Mechanical and service checks
 
@@ -45,10 +33,18 @@ Where jetways exist, fit one [stand](models.md#representative-stand). Remeasure 
 |---|---|
 | Missing call or duplicate | Match `Airport/Jetway` to parking by `gateName`, `parkingNumber` and suffix. Check `passengerAccessType`, `SceneryObject/SimObject`, `containerTitle`, instance and availability. Identify each owner, target door and overlapping sweep. Protect nearby bridges. |
 | Fold, twin pivots or floating seam | Measure fixed end, pivot, opening and floor in world space. Share an AGL anchor or correct elevations. Deduplicate drums, trims and proxies across LODs. Check reversals and columns in plan, wheels and slope in profile. Measure the actual parked arm. |
-| Detached or jumping cabin | Check `IK_MainHandle`, `IK_SecondaryHandle` and `IK_WheelsGroundLock`. Rebuild bind and intermediate world poses per LOD. Compare source and export parents, joint indices, inverse bind matrices, axes and baked curves. Check double transforms. |
+| Detached or twisted cabin | Rebuild bind and intermediate world transforms per LOD. A skinned cab retaining a moving parent can receive motion twice when its siblings are rooted. Compare joint indices, inverse binds and baked curves. Prefer one rigid parent per part. Bake art scale into vertices and remeasure the sill. |
 | Short reach, collision or floating wheels | Use cabin and canopy offsets, sleeve lengths, minimum engagement, lift, pitch and yaw. XML limits cannot extend sleeves. Sample extension and retraction across parking offsets, yaw, payload and door height. Refine near limits. Flag estimates and unintended collisions. |
 
-Isolate bridges and stairs. Test cold spawn, taxi-in, call, seal, retract, reconnect and reload per stand. Capture nose, stop, pivot and fixed interface in plan and profile. Retest with GSX separately. Check triggers, states, sweeps, LODs, reset and conflicts for other mechanisms in the simulator.
+Follow the [jetway acceptance gates](verification.md#jetway-acceptance). Check triggers, states, sweeps, LODs, reset and conflicts for other mechanisms in the simulator.
+
+### Add-on aircraft door compatibility
+
+Capture the affected airframe, variant, add-on and GSX versions, gate, spawn or taxi-in method, parked pose and active profile chain. Compare the native main-exit interactive point, visible sill and GSX preferred exit after normalizing datum, axes and units. Read the bridge state and compare its head position to the same door after movement finishes. An SDK attachment status alone cannot establish seal contact. [Flight model configuration](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/flight_model.cfg/) · [SimConnect jetway data](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/structures-and-enumerations/simconnect_jetway_data/) · [GSX Pro manual](https://www.fsdreamteam.com/gsx_manual_msfs.pdf)
+
+1. For contact aft of L1, log aircraft pose before the call, at lock and after guidance or repositioning. Compare along-body and vertical residuals with exit spacing, stop displacement, head travel and contact-arm error. Check [approach limits](jetways.md#motion-envelope) even when the final pose fits. Small file deltas cannot explain a multi-window miss on their own.
+2. Reproduce natively with stairs clear. If necessary compare the affected variant at a stock gate and a known good aircraft here. A failure following one variant warrants checking its live main exit, visible mesh and add-on registration. Private door lists and GSX angles can use other conventions. Keep aircraft files read-only and use supported vendor fixes.
+3. Retry via GSX alone at the same pose. Check active airport stop overrides, aircraft profile precedence, preferred passenger door, actual bridge endpoint, `hasjetway`, stairs and bus settings. GSX can reject a distant bridge and dispatch rear stairs. Distinguish that fallback from a wrong native target. For a correct endpoint inspect attach/detach references and moving lane continuity, then observe boarding and deboarding. Record the first failed stage and any competing command. Never force a distance threshold or disable fallback to hide a defect.
 
 ## GSX Pro
 

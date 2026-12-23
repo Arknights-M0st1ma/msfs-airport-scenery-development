@@ -6,7 +6,9 @@ Match the loaded variant, view, location, action and add-ons. Change one variabl
 |---|---|---|
 | Duplicate spawns | Resolve links, diagnostic stands and coincident coordinates before comparing names | Keep mutually exclusive markings without adding simultaneous spawns |
 | Bridge visible but unavailable | Count assets, airport bindings, eligible keys and callable gates separately | Repair associations. Compare a compatible native container before changing the rig |
-| Cab detaches or folds | Idle only suggests duplicate pivot, parked axis or LOD. Motion only suggests skinning or parent transforms. One aircraft suggests door reference | Rebuild only the affected [interface](operations.md#jetway-integration). Measure the local pivot even with a proven bridge |
+| Cab detaches or folds | Idle only suggests duplicate pivot, parked axis or LOD. Motion only suggests skinning or parent transforms | Compare the [rig and mesh](jetways.md#rig-and-art) with the measured fixed interface |
+| Hood stays open or rolls away | Compare live exit inputs with [signed channels](jetways.md#seal-and-reset), driver limits and local axes | Isolate zero input, missing binding, clamping or reversed stroke before changing geometry |
+| Head on fuselage or GSX sends stairs | Compare the same pose with one service active at a time | Separate [exit, stop, reach and passenger failures](operations.md#add-on-aircraft-door-compatibility) |
 | Mast, sign or windsock survives exclusion | Toggle custom and injected layers. Locate the original anchor and object class | Target the responsible layer and verify a required neighbor survives |
 | Correct number, wrong stop | Overlay chart precision, spawn, nosewheel, door and GSX reference | Correct the responsible key or offset and retest a second aircraft |
 | Tug snaps or clips | Capture turn, straightening, disconnect and return. Inspect short branches | Compare snapping on the suspect route only. Check wing and tail sweep |

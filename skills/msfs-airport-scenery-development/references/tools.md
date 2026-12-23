@@ -1,6 +1,6 @@
 # Offline tools
 
-Run offline from the skill root with Python 3.9+ and its standard library. Examples abbreviate paths. Resolve scripts from the skill root and replace sample data paths with the project's absolute paths outside the skill. Add `-X utf8` if needed. Only setup, self-tests and `--zip` write files. Checks emit JSON. Nonzero exits fail. Omit `--summary` to review all warnings, omissions and measurements.
+Run offline from the skill root with Python 3.9+ and its standard library. Examples abbreviate paths. Resolve scripts from the skill root and replace sample data paths with the project's absolute paths outside the skill. Add `-X utf8` if needed. Only setup, rig generation, self-tests and `--zip` write files directly. Checks emit JSON. Nonzero exits need review. Omit `--summary` to inspect details.
 
 ## Project setup and sources
 
@@ -48,6 +48,25 @@ python -B scripts/audit_uv.py ../airport-work/sdk/PackageSources/ModelLib --summ
 Supply a directory or glTF 2.0 file. Keep external buffers within the scan root or single file’s parent. Links and remote buffers fail. Summary groups by filename LOD and shows up to five flagged files, blocked first. Compare XML LODs and review absent materials, solid colors, missing UVs, zero-area triangles and intentional point samples.
 
 `--max-ratio` in [0, 1] fails any primitive above that zero-area fraction, missing UVs, skipped data or no measurable primitive. `--require-base-color` requires measurable base-color UVs throughout. Check GLB, compressed or sparse data, images, compiled quantization and mips separately.
+
+## Jetway tools
+
+Copy [the synthetic design](../assets/jetway.json) into the project as `design.json`. Follow the [rig contract](jetways.md#rig-and-art). Use private local output paths. Keep the fleet index outside source control and packages.
+
+```sh
+python -B scripts/jetway_fleet.py --addon ../flyable --default ../stock --ai ../traffic --gsx > ../fleet.json
+python -B scripts/jetway_reach.py ../design.json ../fleet.json --gsx --summary
+python -B scripts/jetway_rig.py ../design.json --out ../Bridge
+python -B scripts/jetway_rig.py ../design.json --check ../Bridge
+python -B scripts/jetway_mesh.py ../design.json ../Bridge/model/Bridge_LOD00.gltf ../Bridge/model/Bridge_LOD01.gltf
+python -B scripts/jetway_rig.py ../design.json --check ../Bridge --hood-fleet ../fleet.json
+```
+
+- **Fleet.** Supply disjoint physical roots by source, repeating flags as needed. The scanner reads nested `flight_model.cfg` files, checks index-zero gear and forward left passenger exit, adds the datum in feet, then converts to metres. Review variant identity, inherited fields and every `unresolved` row. Exit 0 means at least one candidate. For iteration supply the same roots and `--reuse ../fleet.json`, redirect to a **different** file. Reuse trusts file identity, size and timestamp. Omit it to refresh hashes.
+- **Coverage.** An external fleet replaces inline examples. Run `python -B scripts/jetway_reach.py assets/jetway.json --summary` for a synthetic rehearsal. For verified manual inputs use the example fields and a unique ID per variant with source `addon`, `default`, `ai`, `reference` or `envelope`. `door_rfu_m` is origin-relative right, forward, up. `sill_m` already includes static height. Port yaw is near −90°. Preserve provenance. List missing types in `unresolved` with ID and reason. Both `--gsx` flags enable separate adjacent `gsx.cfg` nose and exit sensitivity where readable. Verify the live profile chain separately.
+- **Reach.** Set stress half-ranges, descending gaps through zero, sampling Hz and reserves. `test_normals` adds perpendicular and mirrored normals. `sweep_radius_m` bounds the half-width including appendages against obstacle discs. The solver samples coordinated joint ramps, a level cab and axle-center ground lock on a plane. Reverse follows the same samples. Failed targets skip replay. Exit 1 flags failed sets, unresolved inputs, invalid requested sidecars or uncovered stands. Check `by_source` before totals, span exclusions, first failures and `boundaries` [margin, stand, aircraft, source, mode]. Joint margins use approach and contact, lift and obstacle margins include sampled travel. Check the full report for stow and path failures. The tool cannot infer fleet completeness, full hull clearance or simulator timing.
+- **Rig and art.** Example title `Bridge` determines filenames and GUIDs. Generate into a new directory. Run `--check` for named parents, TRS, curves, controls and graph. Only after adding art, supply every LOD to the mesh check. It measures Sill, Contact, Rolling, Tunnel, Extend and optional SleeveDetail3 against `tolerance_m` and the measured `mouth_m` [clear half-width, bottom Y, top Y]. Require rigid glTF with external float data. Check packed geometry and unsupported sources separately. Register the completed SimObject asset group and verify [airport bindings](operations.md#jetway-integration).
+- **Seal.** Use material `SealFoam` on both Deployment meshes and Top_Vertical. With verified tracks, `--hood-fleet` samples pad travel and vertical overlap through deploy, hold and return at 30 Hz. Use the stand fleet. Review missing, clipped or stationary inputs and lost overlap. These projections cannot establish contact or passage.
 
 ## GSX profiles
 

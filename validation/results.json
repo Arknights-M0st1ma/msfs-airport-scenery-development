@@ -1,7 +1,7 @@
 {
   "python": "3.12.14",
   "fixture": "synthetic",
-  "passed": 87,
+  "passed": 108,
   "cases": [
     "refuse second initialization",
     "init enhance",
@@ -89,7 +89,28 @@
     "test_triage.Triage.test_outside_project",
     "test_triage.Triage.test_proof_and_missing_input",
     "test_triage.Triage.test_reuse_and_full",
-    "test_triage.Triage.test_transitive"
+    "test_triage.Triage.test_transitive",
+    "test_jetway_fleet.Fleet.test_cli_coverage",
+    "test_jetway_fleet.Fleet.test_datum_units_and_normal",
+    "test_jetway_fleet.Fleet.test_uncertain_data",
+    "test_jetway_fleet.Fleet.test_variants_and_refresh",
+    "test_jetway_mesh.JetwayMesh.test_cli",
+    "test_jetway_mesh.JetwayMesh.test_frames_and_extents",
+    "test_jetway_mesh.JetwayMesh.test_missing_and_invalid",
+    "test_jetway_reach.Reach.test_analytic_target_and_rotated_gear",
+    "test_jetway_reach.Reach.test_approach_requires_more_compression",
+    "test_jetway_reach.Reach.test_evidence_and_sensitivity",
+    "test_jetway_reach.Reach.test_hydraulics_and_orientation",
+    "test_jetway_reach.Reach.test_structural_limits",
+    "test_jetway_reach.Reach.test_sweep_and_reserve",
+    "test_jetway_reach.Reach.test_uncovered_stand_and_bad_sidecar",
+    "test_jetway_rig.TestJetwayRig.test_asymmetric_hood_and_wheels",
+    "test_jetway_rig.TestJetwayRig.test_bindings",
+    "test_jetway_rig.TestJetwayRig.test_controls_and_art",
+    "test_jetway_rig.TestJetwayRig.test_data_drift",
+    "test_jetway_rig.TestJetwayRig.test_design_changes",
+    "test_jetway_rig.TestJetwayRig.test_mesh_mount_frames",
+    "test_jetway_rig.TestJetwayRig.test_pad_replay"
   ],
   "excluded": [
     "SDK compilation",

@@ -1,6 +1,6 @@
 ---
 name: msfs-airport-scenery-development
-description: "Build, enhance or debug MSFS 2024 airport scenery, SDK packages and GSX profiles. Includes authorized imports. Excludes real navigation and aircraft development."
+description: "Build, enhance or debug MSFS 2024 airport scenery, SDK packages, jetways, aircraft door compatibility and GSX profiles. Includes authorized imports. Excludes real navigation and aircraft development."
 ---
 
 # MSFS 2024 airports
@@ -15,7 +15,8 @@ description: "Build, enhance or debug MSFS 2024 airport scenery, SDK packages an
 [Survey and terrain](references/survey.md) |
 [Models and LOD](references/models.md) |
 [Paint and exclusions](references/surfaces.md) |
-[Routes, nav, jetways and GSX](references/operations.md) |
+[Routes, nav and GSX](references/operations.md) |
+[Jetway rig and fleet checks](references/jetways.md) |
 [Lighting](references/lighting.md) |
 [Risk and testing](references/verification.md) |
 [Release](references/release.md) |

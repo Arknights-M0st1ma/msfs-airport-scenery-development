@@ -18,6 +18,7 @@ Verify one matching name, description and path in the prompt. In an isolated rep
 | Audit PAPI and approach lights drifting off my MSFS 2024 airport runway | Select survey and lighting. Compare independent thresholds and a lateral control. |
 | Verify GSX stands against my MSFS airport XML without moving routes | Select operations and tools. Derive expectations independently and compare protected fields. |
 | A jetway folds at rest in a custom MSFS airport | Select diagnostics and operations. Compare fixed LODs and pivots before changing IK. |
+| A short bridge reaches a single airliner. Is the stand ready? | Check the stand roster, both parking references, approach compression and physical engagement. Keep AI, door estimates, native observation and passenger flow separate. |
 | Convert an MSFS airport to X-Plane 12 | Choose the target simulator's workflow. |
 | Teach a real missed approach | Skip this skill. |
 | Illustrate an airport at sunset | Choose the image workflow. |
@@ -44,6 +45,7 @@ Use synthetic data in fresh directories. No SDK, network, flight or release is n
 | New daytime grass strip | Start in `new`. Index available survey evidence. Calibrate three independent controls, then check an off-axis edge. Skip jetways and GSX. A paint edit retains eligible survey results. Mirroring one edge must fail the axis check and reopen its dependent flight case. Restore and rerun the failed case. |
 | Existing water aerodrome, first local project | Start in `enhance`. Use one permitted reference for two qualitative claims. Leave the water runway and services untouched. For a dock repaint check the material first. Use a matched view only for unresolved appearance questions. Avoid requiring an invented identifier, metric placement, a night search or a local taxi graph. |
 | Mixed apron batch | Check a fleet, signs and poles statically. For an unresolved clearance issue inspect one group view. Queue one new terminal view, reuse the unchanged tower frame and avoid duplicate jobs across workers. Repeating a full audit alone should schedule no new renders. |
+| Jetway transfer | Run the synthetic design and generate a rig in a fresh directory. Reparent its carriage in one LOD or narrow the sleeve pocket. Require rejection even if one final door position still fits. A bare rig must fail the art check. |
 
 Keep the visual and simulator cases untested during these trials. Inspect `triage.py --full` for complete coverage of declared cases. It cannot infer missing checks.
 

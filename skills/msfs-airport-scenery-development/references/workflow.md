@@ -18,7 +18,7 @@ Choose gates by deliverable. A visual mock-up may use relative placement. Requir
 | 04 Buildings | Export a measured facade or interface | Ground contact, orientation and openings match controls |
 | 05 Environment | Place visible assets by use and clearance | Reloaded LODs, material response and service envelopes pass |
 | 06 Surfaces | Reconcile registered paint and operational geometry | Entries, stops, labels and owned routes agree |
-| 07 Terrain and systems | Freeze graded footprint before final light placement | Wheel tracks, supports, light axes and retained navigation agree with evidence |
+| 07 Terrain and systems | Freeze graded footprint before final light placement | Wheel tracks, supports, light axes, retained navigation and applicable [jetway geometry](verification.md#jetway-acceptance) agree with evidence |
 | 08 GSX | Derive requested service from accepted stands | Sections, vehicle sweep and endpoints pass offline checks |
 | 09 Export or build | Audit frozen inputs and requested output | Expected counts and references match, warnings addressed |
 | 10 Simulator | Batch applicable [routes](verification.md#simulator-and-flight-checks) | Each claimed behavior has a matching observed result |
