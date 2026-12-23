@@ -1,5 +1,6 @@
 """Read WGS84 threshold and sample coordinates for a local scenery check, not navigation."""
 import argparse
+from heapq import nlargest
 import json
 import math
 from pathlib import Path
@@ -116,9 +117,15 @@ def check(data):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('input', type=Path, help='UTF-8 JSON as described in references/survey.md')
+    cli.add_argument('--summary', action='store_true', help='Keep group statistics and the five largest errors over tolerance')
     args = cli.parse_args()
     try:
         result = check(json.loads(args.input.read_text(encoding='utf-8-sig')))
+        if args.summary:
+            points = result.pop('points')
+            failed = (p for p in points if not p['passed'])
+            result.update(count=len(points), failures=sum(g['failures'] for g in result['groups'].values()),
+                          worst_failures=nlargest(5, failed, key=lambda p: p['error_m']))
         print(json.dumps(result, indent=2, allow_nan=False))
     except (OSError, ValueError, TypeError, OverflowError) as exc:
         cli.error(str(exc))

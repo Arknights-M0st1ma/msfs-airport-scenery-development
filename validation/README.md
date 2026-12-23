@@ -35,6 +35,17 @@ The [recorded case set](results.json) covers initialization, evidence relationsh
 
 The airport utilities use the Python 3.9+ standard library. The recorded run used Python 3.12 on Windows. Syntax checks do not establish runtime compatibility on all platforms. No simulator, SDK compiler, AI traffic, GSX runtime or publishing service is required for these checks. Never install the synthetic airport fixtures.
 
+## Lightweight workflow trials
+
+Use synthetic data in fresh directories. No SDK, network, flight or release is needed.
+
+| Scenario | Selection and expected result |
+|---|---|
+| New daytime grass strip | Start in `new`. Index available survey evidence. Calibrate three independent controls, then check an off-axis edge. Skip jetways and GSX. A paint edit retains eligible survey results. Mirroring one edge must fail the axis check and reopen its dependent flight case. Restore and rerun the failed case. |
+| Existing water aerodrome, first local project | Start in `enhance`. Use one permitted reference for two qualitative claims. Leave the water runway and services untouched. A private dock repaint needs the material check and a matched view. Preserve unrelated evidence. Avoid requiring an invented identifier, metric placement, a night search or a local taxi graph. |
+
+Keep the visual and simulator cases untested during these trials. Inspect `triage.py --full` for complete coverage of declared cases. It cannot infer missing checks.
+
 ## Package a tested commit
 
 Use PowerShell from a clean checkout. Keep both output files outside the repository.

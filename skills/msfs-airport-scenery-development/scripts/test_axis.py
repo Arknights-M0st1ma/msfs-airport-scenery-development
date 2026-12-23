@@ -80,6 +80,21 @@ class TestAxis(unittest.TestCase):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 check({**data, **patch})
 
+    def test_summary(self):
+        data = fixture()
+        data['points'].extend(dict(data['points'][0], id=str(i), right_m=i) for i in range(1, 1001))
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / 'samples.json'
+            f.write_text(json.dumps(data), encoding='utf-8')
+            run = subprocess.run([sys.executable, '-B', '-S', Path(__file__).with_name('check_axis.py'),
+                                  f, '--summary'], capture_output=True)
+            self.assertEqual(run.returncode, 1, run.stderr)
+            out = json.loads(run.stdout)
+            self.assertNotIn('points', out)
+            self.assertEqual((out['count'], out['failures']), (1004, 1000))
+            self.assertEqual(out['groups'], check(data)['groups'])
+            self.assertEqual([p['id'] for p in out['worst_failures']], ['1000','999','998','997','996'])
+
     def test_cli_codes_and_read_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / 'test.json'

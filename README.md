@@ -48,4 +48,6 @@ From the repository root, initialize a fresh planning directory with the followi
 python -B skills/msfs-airport-scenery-development/scripts/init_project.py ../airport-work --mode enhance
 ```
 
-Choose `new`, `enhance` or `port`. Initialization creates records only. Compilation requires a matching MSFS 2024 SDK. Runtime appearance, navigation, performance and interactive services require in-simulator tests. Verify rights independently for every external asset.
+Choose `new`, `enhance` or `port` by delivery scope. Initialization creates records only. For repeat work, [look up local evidence](skills/msfs-airport-scenery-development/references/survey.md#reuse-local-evidence) and [select regression checks](skills/msfs-airport-scenery-development/references/tools.md#test-selection) from the project's declared dependencies. Run full verification for critical changes, broad impact or release.
+
+Compilation requires a matching MSFS 2024 SDK. Runtime appearance, navigation, performance and interaction require simulator tests. Verify external asset rights independently.

@@ -1,5 +1,6 @@
 """Read-only glTF 2.0 base-color UV check. No rendering or image decoding."""
 import argparse
+from heapq import nlargest
 import json
 import math
 import os
@@ -217,14 +218,19 @@ if __name__ == '__main__':
     p.add_argument('path', type=Path)
     p.add_argument('--max-ratio', type=float, help='Fail above this per-primitive zero-area fraction (0..1), or if UV is unmeasured')
     p.add_argument('--require-base-color', action='store_true', help='Require measurable base-color UV on every primitive')
-    p.add_argument('--summary', action='store_true', help='Omit per-file records')
+    p.add_argument('--summary', action='store_true', help='Replace per-file records with up to five flagged locations, blocked first')
     args = p.parse_args()
     try:
         report = audit(args.path, args.max_ratio, args.require_base_color)
     except (ValueError, OSError, RuntimeError) as exc:
         p.error(str(exc))
     if args.summary:
-        del report['files']
+        flagged = (f for f in report.pop('files') if f['summary']['flagged'])
+        report['flagged_examples'] = []
+        for f in nlargest(5, flagged, key=lambda item: item['summary']['blocked']):
+            rows = (row for row in f['primitives'] if row['flags'])
+            example = max(rows, key=lambda row: row['blocked'])
+            report['flagged_examples'].append(dict(example, file=f['file']))
     print(json.dumps(report, indent=2, ensure_ascii=False))
     if report['failed']:
         raise SystemExit(1)

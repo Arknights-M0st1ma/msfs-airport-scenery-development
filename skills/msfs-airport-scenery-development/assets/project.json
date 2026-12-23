@@ -10,5 +10,7 @@
   "budgets": {"target_hardware": null, "camera_set": [], "frame_time_ms": null, "texture_mib": null},
   "variants": [],
   "dependencies": [],
+  "checks": {},
+  "resume": {"decision": null, "reason": null, "evidence": null, "next": null},
   "open_questions": []
 }

@@ -1,7 +1,7 @@
 {
   "python": "3.12.14",
   "fixture": "synthetic",
-  "passed": 74,
+  "passed": 87,
   "cases": [
     "refuse second initialization",
     "init enhance",
@@ -38,6 +38,7 @@
     "test_airport.Airport.test_missing_runway",
     "test_airport.Airport.test_non_square",
     "test_airport.Airport.test_orphan_jetway",
+    "test_airport.Airport.test_summary",
     "test_airport.Delivery.test_history",
     "test_airport.Delivery.test_invalid_list",
     "test_airport.Delivery.test_missing_delivery",
@@ -55,6 +56,7 @@
     "test_axis.TestAxis.test_inadequate_reference",
     "test_axis.TestAxis.test_mirror_and_reversed_runway",
     "test_axis.TestAxis.test_signed_coordinates",
+    "test_axis.TestAxis.test_summary",
     "test_controls.Controls.test_collinear_expected",
     "test_controls.Controls.test_collinear_measured",
     "test_controls.Controls.test_conversion_only",
@@ -66,8 +68,12 @@
     "test_controls.Controls.test_two_controls_insufficient",
     "test_controls.References.test_absent_source_reports_table_line_and_object",
     "test_controls.References.test_blank_or_incomplete_reference",
+    "test_controls.References.test_find_empty_and_invalid_queries",
+    "test_controls.References.test_find_file_problems_and_rights",
+    "test_controls.References.test_find_matches_only_and_leaves_ledger_intact",
     "test_controls.References.test_reject_empty_or_malformed_related_table",
     "test_controls.References.test_several_tables_and_sources",
+    "test_controls.References.test_shared_file_hashed_once_and_each_claim_checked",
     "test_uv.SourceUV.test_changed_uv_layer_and_zero_scale",
     "test_uv.SourceUV.test_escape_or_remote_rejected",
     "test_uv.SourceUV.test_indexed_and_cli",
@@ -76,7 +82,14 @@
     "test_uv.SourceUV.test_no_uv",
     "test_uv.SourceUV.test_nonindexed_and_per_primitive_threshold",
     "test_uv.SourceUV.test_overflow_rejected",
-    "test_uv.SourceUV.test_unsupported_reported"
+    "test_uv.SourceUV.test_unsupported_reported",
+    "test_triage.Triage.test_bad_dependency",
+    "test_triage.Triage.test_changed_environment",
+    "test_triage.Triage.test_latest_failure",
+    "test_triage.Triage.test_outside_project",
+    "test_triage.Triage.test_proof_and_missing_input",
+    "test_triage.Triage.test_reuse_and_full",
+    "test_triage.Triage.test_transitive"
   ],
   "excluded": [
     "SDK compilation",

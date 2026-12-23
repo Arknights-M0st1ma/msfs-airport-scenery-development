@@ -54,7 +54,10 @@ class SourceUV(unittest.TestCase):
                                  capture_output=True, encoding='utf-8')
             self.assertEqual(run.returncode, status, run.stderr)
             if status != 2:
-                self.assertEqual(json.loads(run.stdout)['failed'], bool(status))
+                report = json.loads(run.stdout)
+                self.assertEqual(report['failed'], bool(status))
+                self.assertNotIn('files', report)
+                self.assertEqual(report['flagged_examples'], [dict(p, file=self.file.name, blocked=bool(status))])
 
     def test_nonindexed_and_per_primitive_threshold(self):
         del self.primitive['indices']

@@ -1,6 +1,8 @@
 """Offline regression cases with synthetic taxi networks, rectangular grids and packaging."""
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -55,6 +57,20 @@ class Airport(Fixture):
             self.write('src/' + name + '.gltf', model)
         result = self.source('<Rectangle/>', False)
         self.assertEqual(result['inventory']['triangles_by_filename_lod'], {'other': 2, '01': 2})
+
+    def test_summary(self):
+        full = self.source('<Heightmap width="2" data="0 1"/>' * 12, False)
+        run = subprocess.run([sys.executable, '-B', '-S', Path(__file__).with_name('audit_sdk.py'),
+                              self.root/'project.xml', '--summary'], capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        report = json.loads(run.stdout)
+        inv = report['inventory']
+        self.assertEqual(report['warning_count'], 12)
+        self.assertEqual(report['warning_examples'], full['warnings'][:5])
+        self.assertEqual((inv['heightmap_count'], inv['heightmap_samples']), (12, 24))
+        self.assertEqual(inv['heightmap_examples'], full['inventory']['heightmaps'][:5])
+        self.assertNotIn('warnings', report)
+        self.assertNotIn('heightmaps', inv)
 
     def test_bad_heightmap(self):
         for width,values in [(0,'1'),(3,'1 2 3 4'),(2,''),(2,'1 nan 3 4'),(2,'inf 2 3 4')]:

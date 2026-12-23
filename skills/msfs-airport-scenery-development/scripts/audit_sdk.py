@@ -258,10 +258,17 @@ if __name__=='__main__':
     p.add_argument('--check-holds', action='store_true', help='Fail if any aircraft stand can bypass local runway holds')
     p.add_argument('--bitmap-config', action='store_true', help='Require adjacent image.xml descriptors for this SDK profile')
     p.add_argument('--near-m', type=float, default=1., help='Report nearby parking centers. Not a clearance test.')
+    p.add_argument('--summary', action='store_true', help='Count warnings and inline heightmaps and show the first five of each')
     a = p.parse_args()
     try:
-        print(json.dumps(audit(a.project,a.strict_local_network,a.bitmap_config,a.near_m,min_parking=a.min_parking,
-                               min_runway_paths=a.min_runway_paths,min_jetways=a.min_jetways,
-                               check_holds=a.check_holds),indent=2,ensure_ascii=False))
+        report = audit(a.project, a.strict_local_network, a.bitmap_config, a.near_m, min_parking=a.min_parking,
+                       min_runway_paths=a.min_runway_paths, min_jetways=a.min_jetways, check_holds=a.check_holds)
+        if a.summary:
+            warnings = report.pop('warnings')
+            tiles = report['inventory'].pop('heightmaps')
+            report.update(warning_count=len(warnings), warning_examples=warnings[:5])
+            report['inventory'].update(heightmap_count=len(tiles), heightmap_examples=tiles[:5],
+                                       heightmap_samples=sum(t['samples'] for t in tiles))
+        print(json.dumps(report, indent=2, ensure_ascii=False))
     except (ValueError,OSError,KeyError,TypeError,ET.ParseError) as exc:
         p.error(str(exc))
