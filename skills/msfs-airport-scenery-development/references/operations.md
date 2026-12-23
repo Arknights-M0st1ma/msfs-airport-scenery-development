@@ -27,6 +27,18 @@ Where jetways exist, fit one [stand](models.md#representative-stand). Remeasure 
 - For native bridges verify reach, installed container (e.g. `ASO_Jetway`), pivot, heading, interface and binding. Remove proxies.
 - For distinct geometry build and runtime-test authorized custom SimObject models, configuration, behaviors, LODs, IK and service binding together.
 
+### Custom motion and hood
+
+1. When adapting a working rig, preserve the fixed interface and parked arm in world space. Derive placement heading from the new local axis. Keep the stand, stop and aircraft data fixed as controls. Verify the intended bindings in the package and check an untouched stand.
+2. Trace the main chain through the telescoping sleeve to the head. Level the cabin against tunnel slope and swivel it independently. Match the secondary contact point to the visible sill edge. Put wheel lift on the ground lock and keep ground supports clear of cabin rotation. Check wheel radius, roll and steering. Follow passenger graph nodes through their moving parents at each LOD.
+3. For the six-channel Asobo hood, map each side's bend and deployment plus top horizontal and vertical motion from the selected exit to the installed templates and glTF tracks. Respect percentages, deployment angles, signed top offsets and rates. Compare targets, interpolation, times and values across source and compiled LODs. Replay asymmetric inputs through deploy, hold and release. Check pad continuity, travel and return to rest. Verify actual fuselage contact and door clearance in the simulator.
+
+### Reach across aircraft types
+
+1. Fit each stand's rig to the range of door positions. Group variants only after comparing datum, nose gear, usable passenger exit, sill height, door normal and hood inputs. Keep flyable configurations, references, AI proxies and generic door samples separate. Record missing exits and exclusions. Wingspan alone cannot establish access, especially with integral stairs or nearby propellers.
+2. Solve [spawn and nosewheel alignment](#stand-and-route-geometry) separately. Start with the native exit. Vary GSX nose and door offsets independently as sensitivity checks. For a level arm aligned with the door normal, use `head = door + outward unit normal × (arm length + approach gap)`. Reduce the gap to zero. Vary parking offsets, yaw, sill height and normal. Replay stow, approach, contact and return at rig rates on each LOD.
+3. Report extension and retraction margins, minimum sleeve overlap, joint limits and overshoot past the door plane. Check trim through the sleeve mouth and inner-end clearance at full compression. Consider unequal tube lengths if one stand needs a wider range. Sample tire edges and stair feet against local grade. Sweep the full width against adjacent bridges, obstacles and staged equipment. Separate failed targets and skipped replays from completed paths.
+
 ### Mechanical and service checks
 
 | Symptom | Isolate and verify |

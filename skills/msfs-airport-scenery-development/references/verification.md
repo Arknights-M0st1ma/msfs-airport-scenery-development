@@ -17,6 +17,7 @@ For repeatable projects [triage](tools.md#test-selection) suggests reusable evid
 | Runway frame or ownership | Pavement, starts, routes, exclusions, light extensions, PAPI and navigation |
 | Grade or deformation | Wheels, shoulders, turn pads, buildings, bridge joints, lamp heads and feet |
 | Stand key, stop or aircraft datum | Paint, graph, spawn, door, bridge, service, pushback and neighbor clearance |
+| Jetway rig, hood or sleeve | Repeat [reach checks](operations.md#reach-across-aircraft-types) at affected stands. Retest the tightest compression, longest reach and lowest sill, plus a previously passing control. Check passenger movement, service conflicts and reset. |
 | Atlas, LOD, material or emitter | Shared models, range transitions, weather and performance where affected |
 | Operator only or package rename | Protected fields, matching and final inventory. Check service selection or loading. |
 
@@ -42,5 +43,7 @@ Group pending cases by candidate, aircraft and weather. Combine compatible actio
 | F. Range and recovery | Cockpit, window and ground LOD transitions, wet or snow conditions where relevant. Compare warmed CPU/GPU frame times, lows and VRAM at fixed settings. Test reload and removal. |
 
 ## Close a regression
+
+Log general pilot feedback at the reported build and scope. Leave unspecified stands, aircraft, service modes and individual hood actions unconfirmed. Keep offline motion estimates separate from observed docking and seal results.
 
 Link the [failure and control](../assets/regression.csv). An offline fix must distinguish old and new artifacts. Clearing a simulator symptom requires matched runtime reproduction and neighbor checks. Claim a cause only after isolating alternatives. Keep untested actions explicit and preserve the last pass.
