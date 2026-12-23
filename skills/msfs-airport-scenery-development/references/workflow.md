@@ -1,34 +1,36 @@
 # Select the work
 
-Start with the requested output and last accepted variant. For existing work, resolve Project XML through package definitions and asset groups. Check installed paths and only the history needed to explain discrepancies. For a new project, use the existing pipeline or [initialize records](tools.md). Record target date, footprint, aircraft, performance budget and permitted operations.
+Start with the requested deliverable, [rights](survey.md#rights-before-use), target date, operating conditions and [last accepted variant](../assets/project.json). Resolve existing Project XML through package definitions and active groups. Trace only relevant history and installed paths. Preserve a rollback point.
 
-- **New build or authorized port.** Prove a representative area before scaling. Choose an entry and stand if present. Confirm port rights, units and orientation first.
-- **Enhancement.** Identify stock owners and touch only affected layers. An art-only extension may need no local airport graph.
-- **Fix.** Start at 11. Use one [discriminating test](troubleshooting.md), then reopen dependencies. For delivery only, start at 12.
+- **New or authorized port.** Establish location and status. Set footprint, aircraft, views and hardware budgets. Validate one representative interface before scaling. For a large site partition by operational area and share control points, grade edges and naming.
+- **Enhancement.** Identify stock owners. Protect accepted layers. A qualitative art study can use relative controls. A small strip may have no published identifier, taxi graph, lights or services.
+- **Repair or delivery.** Enter at 11 or 12 with the relevant prerequisites. Reopen changed dependencies only.
 
 ## Acceptance gates
 
-Choose gates by deliverable. A visual mock-up may use relative placement. Require calibrated controls before claiming geographic accuracy or changing operational geometry. Parallelize independent research, modeling and static checks. Share one frozen coordinate frame and one [Blender preview queue](models.md#blender-previews) across workers. Serialize shared XML, atlas, package and installation writes. Use [gate records](../assets/gates.csv) or equivalent. Mark absent features inapplicable with a reason. A failed or untested check cannot support acceptance.
+These are [record IDs](../assets/gates.csv), independent of execution order. Mark absences with reasons. Freeze **01–03 → the footprint, grades, routes and stops from 06–07 → placement and details in 04–05 → final systems and services**. Check shared seams before mass placement. Never use a failed or untested gate as proof.
 
-| Gate | Input and action | Stop when |
-|---|---|---|
-| 01 Evidence | Index current local claims and rights | [Evidence is sufficient](survey.md#reuse-local-evidence) for the next decision |
-| 02 Survey | Calibrate horizontal and vertical frames | Independent controls meet the stated error budget |
-| 03 Ownership | Map stock, dependency and custom layers | Each exclusion has a purpose, surviving control and rollback |
-| 04 Buildings | Export a measured facade or interface | Ground contact, orientation and openings match controls |
-| 05 Environment | Place visible assets by use and clearance | Reloaded LODs, material response and service envelopes pass |
-| 06 Surfaces | Reconcile registered paint and operational geometry | Entries, stops, labels and owned routes agree |
-| 07 Terrain and systems | Freeze graded footprint before final light placement | Wheel tracks, supports, light axes, retained navigation and applicable [jetway geometry](verification.md#jetway-acceptance) agree with evidence |
-| 08 GSX | Derive requested service from accepted stands | Sections, vehicle sweep and endpoints pass offline checks |
-| 09 Export or build | Audit frozen inputs and requested output | Expected counts and references match, warnings addressed |
-| 10 Simulator | Batch applicable [routes](verification.md#simulator-and-flight-checks) | Each claimed behavior has a matching observed result |
-| 11 Repair | Isolate a fault against a known control | Original case and affected neighbors pass at the claimed level |
-| 12 Delivery | Check final inventory, terms and restore | [Release checks](release.md#release-checks) support the stated distribution |
+| Gate | Action and exit condition |
+|---|---|
+| 01 Evidence | Resolve [source gaps](survey.md#reuse-local-evidence) and uses for the next decision. |
+| 02 Coordinates | Independent controls meet horizontal, vertical and orientation tolerances. |
+| 03 Ownership | Assign each layer and replacement with neighbor checks and rollback. |
+| 06 Surfaces | Reconcile boundaries, routes and stops before paint. Entries, signs and hold nodes agree. |
+| 07 Terrain and systems | Check grade, drainage and blends before foundations. Revisit wheels, supports, lights and navigation after placement. |
+| 04 Buildings | Fit massing and openings to measured controls. Validate one exported bay or interface before detail. |
+| 05 Environment | Check clearance, transitions, LOD and cost in the whole scene. |
+| 08 GSX | Use accepted stands. Verify profiles, service sweeps and endpoints. |
+| 09 Export or build | Match [authorized inputs](tools.md#project-setup-and-sources), groups, resources, warnings and outputs. |
+| 10 Simulator | Batch applicable [routes](verification.md#simulator-and-flight-checks). Record each observed claim. |
+| 11 Repair | Isolate one [failure](troubleshooting.md). Verify the fix and affected controls. |
+| 12 Delivery | Verify [inventory, permissions and restore](release.md#release-checks) for each destination. |
+
+Before detail and again on integration, review approaches, airport plan, taxi sightlines and passenger views. Check scale, skyline, grade, landside access, vegetation, sightlines and frame cost together. Prioritize operational errors and visible discontinuities over hidden detail. Use the local authority, operator and actual site for standards, architecture, signs, climate and traffic.
 
 ## Resume and stop
 
-Update only changed records. In the project status keep variant, key decision and reason, evidence pointer, next action and blockers. Link existing results instead of copying logs. Reread only after a change, contradiction or invalidated dependency.
+Run disjoint research, art and checks concurrently against frozen inputs. Serialize shared XML, atlas, package, installation and [preview](models.md#blender-previews) writes. No routine stage approvals.
 
-Proceed without stage approvals within authorization. For a blocking uncertainty, isolate the affected layer, continue independent work and bundle the minimum questions or flight checks. Stop once the scoped gates pass. Report unresolved gaps separately without polishing accepted neighbors.
+Default to one discriminating check and one alternative per unresolved cause. Retry only when evidence or a changed input supports it. On repeated failure preserve the last pass, isolate the dependency and continue unaffected work. Bundle material questions with the missing item, date or view, decision at risk and safe alternative. Ask for user evidence, authority or a simulator observation only when needed.
 
-Reopen shared consumers using the [risk tiers](verification.md#select-checks), even if their own files are unchanged.
+Stop when scoped gates pass or only external blockers remain. Update `resume`, `open_questions` and changed [test links](tools.md#test-selection) once. Keep variant, decision, reason, completed scope, evidence, blockers and next action. Reuse those records across conversations.

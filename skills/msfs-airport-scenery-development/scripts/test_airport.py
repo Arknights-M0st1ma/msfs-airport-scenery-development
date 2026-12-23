@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 from audit_sdk import audit
 from audit_gsx import compare
@@ -49,6 +49,16 @@ class Airport(Fixture):
             tile=result['inventory']['heightmaps'][0]
             self.assertEqual((tile['columns'],tile['rows']),(cols,rows))
 
+    def test_independent_heightmap_plan(self):
+        tile = dict(file='src/site.xml', index=0, columns=2, rows=3)
+        xml = '<Heightmap width="2" data="1 2 3 4 5 6"/>'
+        self.assertTrue(self.source(xml,False,heightmap_plan=[tile])['inventory']['heightmap_plan_checked'])
+        for content, plan in [(xml.replace(' 5 6',''), [tile]), (xml*2, [tile]), ('', [tile]),
+                              (xml, [tile,tile]), (xml,[dict(tile,index=False)]),
+                              (xml,[dict(tile, columns=3, rows=2)])]:
+            with self.subTest(content=content,plan=plan), self.assertRaises(ValueError):
+                self.source(content,False,heightmap_plan=plan)
+
     def test_lod_budget_uses_only_numeric_suffixes(self):
         primitive = dict(attributes={'POSITION': 0})
         model = dict(asset={'version': '2.0'}, accessors=[dict(count=3)],
@@ -57,6 +67,13 @@ class Airport(Fixture):
             self.write('src/' + name + '.gltf', model)
         result = self.source('<Rectangle/>', False)
         self.assertEqual(result['inventory']['triangles_by_filename_lod'], {'other': 2, '01': 2})
+
+    def test_fractional_accessor_type(self):
+        model = dict(asset={'version':'2.0'}, accessors=[dict(count=3.0)],
+                     meshes=[dict(primitives=[dict(indices=0)])])
+        self.write('src/bad.gltf', model)
+        with self.assertRaisesRegex(ValueError, 'Invalid triangle list'):
+            self.source('<Rectangle/>', False)
 
     def test_summary(self):
         full = self.source('<Heightmap width="2" data="0 1"/>' * 12, False)
@@ -99,6 +116,15 @@ class Airport(Fixture):
         result=self.source(self.net,min_parking=1,min_jetways=1,min_runway_paths=1,check_holds=True)
         self.assertTrue(result['airports'][0]['hold_bypass_checked'])
 
+    def test_jetway_eligibility(self):
+        for revised in ('type="VEHICLE"', 'passengerAccessType="RAMP"'):
+            site=self.net.replace('passengerAccessType="JETWAY"', revised)
+            with self.subTest(revised=revised), self.assertRaisesRegex(ValueError, 'ineligible stand'):
+                self.source(site, min_jetways=1)
+            self.assertEqual(self.source(site, False)['airports'][0]['jetway_stands'], 0)
+        legacy=self.net.replace('passengerAccessType="JETWAY"', '')
+        self.assertEqual(self.source(legacy, min_jetways=1)['airports'][0]['jetway_stands'], 1)
+
     def test_orphan_jetway(self):
         nojet=self.net.partition('<Jetway')[0]+'</Airport>'
         with self.assertRaisesRegex(ValueError,'JETWAY parking without'):
@@ -115,6 +141,44 @@ class Airport(Fixture):
 
 
 class Delivery(Fixture):
+    def receipt(self):
+        return self.write('SHA256SUMS', hashlib.sha256(self.archive.read_bytes()).hexdigest()+'  out.zip')
+
+    def test_required_member(self):
+        with ZipFile(self.archive, 'w') as z:
+            z.writestr('pkg/LICENSE', 'terms')
+            z.writestr('pkg/NOTICE.txt', '')
+        receipt = self.receipt()
+        cmd = [sys.executable, '-B', '-S', Path(__file__).with_name('verify_delivery.py'),
+               self.root, receipt, '--require-member', 'out.zip/pkg/LICENSE']
+        run = subprocess.run(cmd, capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        verified = json.loads(run.stdout)['verified_members']
+        self.assertEqual(verified[0]['sha256'], hashlib.sha256(b'terms').hexdigest())
+        changed = self.write('changed', '0'*64+'  out.zip')
+        failed = check(self.root, changed, require_member=['out.zip/pkg/LICENSE'])
+        self.assertEqual(failed['verified_members'], [])
+        self.assertIn('SHA-256 mismatch: out.zip', failed['blocked'])
+        for missing in ('out.zip/pkg/license', 'out.zip/pkg/NOTICE.txt', 'other.zip/pkg/LICENSE'):
+            run = subprocess.run(cmd + ['--require-member', missing], capture_output=True)
+            self.assertEqual(run.returncode, 1, run.stderr)
+            self.assertIn(missing, json.loads(run.stdout)['blocked'][0])
+        for notice in ('out.zip/pkg/NOTICE.txt', 'out.zip/missing.txt'):
+            result = check(self.root, receipt, page_only=True, keep_txt=[notice])
+            self.assertIn('Missing or empty ZIP member: '+notice, result['blocked'])
+
+    def test_zip_entry_types(self):
+        link = ZipInfo('pkg/link')
+        link.create_system = 3
+        link.external_attr = 0o120777 << 16
+        for entries in [('pkg/a','PKG/A'), ('../unsafe/',), (link,), ('pkg','pkg/file'), ('pkg/file','pkg')]:
+            with self.subTest(entries=entries):
+                with ZipFile(self.archive, 'w') as z:
+                    for key in entries:
+                        z.writestr(key, '')
+                with self.assertRaises(ValueError):
+                    check(self.root, self.receipt())
+
     def test_page_only(self):
         with ZipFile(self.archive,'w') as z:
             z.writestr('docs/README.TXT','installation')
@@ -197,6 +261,15 @@ class Services(Fixture):
         profile=self.write('sample.ini',self.sample)
         old=self.write('old.ini',self.sample.replace('AAA','CCC'))
         self.assertTrue(compare(profile,self.rule,old)['baseline_checked'])
+
+    def test_ambiguous_expectations(self):
+        profile = self.write('profile.ini', self.sample)
+        for obj in ('{"gate 1":{"hasjetway":false},"gate 1":{"hasjetway":true}}',
+                    '{"gate 1":{"hasjetway":false,"hasjetway":true}}'):
+            run = subprocess.run([sys.executable, '-B', '-S', Path(__file__).with_name('audit_gsx.py'),
+                                  profile, self.write('stands.json', obj)], capture_output=True)
+            self.assertEqual(run.returncode, 2)
+            self.assertIn(b'Duplicate JSON key', run.stderr)
 
     def test_drift(self):
         for a,b in [('359.9','2.0'),('AAA','CCC'),('=1\n','=0\n'),('0 0 359','1 0 359'),('gate 1','gate 2')]:

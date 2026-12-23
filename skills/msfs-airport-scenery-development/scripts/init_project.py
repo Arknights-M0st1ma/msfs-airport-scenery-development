@@ -4,10 +4,12 @@ import json
 import shutil
 from pathlib import Path
 
+from _inputs import read_json
+
 
 def create(target, mode, ident=None):
     assets = Path(__file__).resolve().parents[1] / 'assets'
-    cfg = json.loads((assets/'project.json').read_text(encoding='utf-8'))
+    cfg = read_json(assets / 'project.json')
     cfg.update(project_id=target.name, mode=mode, airport_ident=ident)
     target.mkdir(parents=True, exist_ok=False)
     for name in ('evidence/private', 'source/models', 'source/textures', 'source/gis',
@@ -32,4 +34,6 @@ if __name__ == '__main__':
         create(a.target, a.mode, a.ident)
     except FileExistsError:
         p.error('Target already exists. Use an unused folder, or adapt the templates manually.')
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
     print(a.target.resolve(), 'Planning files only. SDK inputs still required.')

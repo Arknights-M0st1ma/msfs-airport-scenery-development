@@ -4,15 +4,23 @@ import configparser
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
+
+from audit_uv import reject_link
+
+from _inputs import read_json
 
 SCHEMA = "jetway-fleet-1"
 FT = 0.3048
 
 
 def numbers(tokens, key):
-    values = [float(token) for token in tokens]
+    try:
+        values = [float(token) for token in tokens]
+    except ValueError:
+        raise ValueError(f"Invalid number in {key}") from None
     if not all(map(math.isfinite, values)):
         raise ValueError(f"Non-finite {key}")
     return values
@@ -82,6 +90,36 @@ def stamp(path):
     return [s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns]
 
 
+def local_path(path):
+    if str(path).startswith(("\\\\", "//")):
+        raise ValueError("Select a local path")
+    base = path.absolute()
+    for parent in reversed([base, *base.parents]):
+        reject_link(parent)
+    return base
+
+
+def physical_configs(root, gsx):
+    """Stay in the selected physical tree, without following linked package folders."""
+    pending, found = [root], []
+    while pending:
+        with os.scandir(pending.pop()) as entries:
+            for item in entries:
+                directory = item.is_dir(follow_symlinks=False)
+                name = item.name.casefold()
+                if not directory and name != "flight_model.cfg" and not (gsx and name == "gsx.cfg"):
+                    continue
+                path = Path(item.path)
+                reject_link(path)
+                if directory:
+                    pending.append(path)
+                elif not item.is_file(follow_symlinks=False):
+                    raise ValueError(f"Expected a regular {name}")
+                elif name == "flight_model.cfg":
+                    found.append(path)
+    return sorted(found)
+
+
 def scan(roots, gsx=False, reuse=None):
     cache = {}
     if reuse is not None:
@@ -90,11 +128,12 @@ def scan(roots, gsx=False, reuse=None):
         cache = {a["id"]: a for a in reuse["aircraft"] if "gsx_issue" not in a}
     fleet, unresolved, files, names = [], [], set(), set()
     for source, root in roots:
+        root = local_path(root)
         prefix = f"{source}/{root.name}"
-        if not root.is_dir() or prefix in names:
-            raise ValueError(f"Use existing directories with distinct names per source: {root}")
+        if prefix in names:
+            raise ValueError(f"Use distinct directory names per source: {root}")
         names.add(prefix)
-        paths = sorted(root.rglob("flight_model.cfg"))
+        paths = physical_configs(root, gsx)
         if not paths:
             unresolved.append(dict(id=prefix, source=source, reason="No readable flight_model.cfg found"))
         for path in paths:
@@ -113,7 +152,10 @@ def scan(roots, gsx=False, reuse=None):
                 raw = path.read_bytes()
                 row["sha256"] = hashlib.sha256(raw).hexdigest()
                 row.update(native(raw))
-            except (OSError, ValueError) as exc:
+            except OSError:
+                unresolved.append(dict(row, reason="Cannot read aircraft configuration"))
+                continue
+            except ValueError as exc:
                 unresolved.append(dict(row, reason=str(exc)))
                 continue
             if row["stamp"][1]:
@@ -121,7 +163,9 @@ def scan(roots, gsx=False, reuse=None):
                     raw = sidecar.read_bytes()
                     row["gsx_sha256"] = hashlib.sha256(raw).hexdigest()
                     row["gsx_minus_native"] = gsx_delta(raw, row)
-                except (OSError, ValueError, KeyError, configparser.Error) as exc:
+                except (OSError, KeyError, configparser.Error):
+                    row["gsx_issue"] = "Check gsx.cfg syntax and exit1.pos"
+                except ValueError as exc:
                     row["gsx_issue"] = str(exc)
             fleet.append(row)
     return dict(schema=SCHEMA, aircraft=fleet, unresolved=unresolved)
@@ -140,7 +184,7 @@ if __name__ == "__main__":
     if not inputs:
         cli.error("Supply at least one aircraft directory")
     try:
-        result = scan(inputs, args.gsx, json.loads(args.reuse.read_bytes()) if args.reuse else None)
+        result = scan(inputs, args.gsx, read_json(local_path(args.reuse)) if args.reuse else None)
         print(json.dumps(result, indent=2, allow_nan=False))
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         cli.error(str(error))

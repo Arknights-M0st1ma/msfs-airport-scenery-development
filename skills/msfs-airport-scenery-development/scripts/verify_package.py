@@ -6,10 +6,7 @@ from pathlib import Path, PurePosixPath
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 
-
-def require(ok, msg):
-    if not ok:
-        raise ValueError(msg)
+from _inputs import read_json, require
 
 
 def digest(stream):
@@ -26,6 +23,30 @@ def clean(path):
     return PurePosixPath(*parts).as_posix()
 
 
+def zip_members(archive):
+    """Check extraction names and entry types before using a local release ZIP."""
+    seen, files, directories = set(), set(), set()
+    for member in archive.infolist():
+        require('\0' not in member.orig_filename, 'NUL in ZIP member')
+        is_dir = member.is_dir()
+        key = clean(member.filename[:-1] if is_dir else member.filename)
+        folded = key.casefold()
+        require(folded not in seen, f'Duplicate ZIP member: {key}')
+        seen.add(folded)
+        kind = (member.external_attr >> 16) & 0o170000
+        require(kind in (0, 0o040000 if is_dir else 0o100000), f'ZIP link or special member: {key}')
+        require(not member.flag_bits & 1, f'Encrypted ZIP member: {key}')
+        parents = {p.as_posix() for p in PurePosixPath(folded).parents}
+        require(not parents.intersection(files) and (is_dir or folded not in directories),
+                f'ZIP file and directory conflict: {key}')
+        directories.update(parents)
+        if is_dir:
+            require(member.file_size==0, f'Unexpected ZIP directory payload: {key}')
+        else:
+            files.add(folded)
+        yield key, member
+
+
 def inspect(root, report=None, version=None, expected=(), package_id=None):
     root = Path(root).resolve(strict=True)
     require(root.is_dir(), 'Expected package folder')
@@ -40,8 +61,8 @@ def inspect(root, report=None, version=None, expected=(), package_id=None):
             rel = clean(f.relative_to(root).as_posix())
             require(rel.casefold() not in files, f'Case collision: {rel}')
             files[rel.casefold()] = f
-    manifest = json.loads(files['manifest.json'].read_text(encoding='utf-8-sig'))
-    layout = json.loads(files['layout.json'].read_text(encoding='utf-8-sig'))
+    manifest = read_json(files['manifest.json'])
+    layout = read_json(files['layout.json'])
     require(manifest.get('content_type')=='SCENERY' and manifest.get('package_version'), 'Missing scenery version/type')
     require(manifest.get('export_type','Community')=='Community', 'Not a Community export')
     if version is not None:
@@ -62,7 +83,7 @@ def inspect(root, report=None, version=None, expected=(), package_id=None):
         for k in histories:
             require(k==f'contentinfo/{package_id.casefold()}/contenthistory.json',
                     f'Unexpected ContentHistory path: {k}')
-            record=json.loads(files[k].read_text(encoding='utf-8-sig'))
+            record=read_json(files[k])
             require(record.get('package-name')==package_id, f'ContentHistory ID mismatch: {k}')
         if 'total_package_size' in manifest:
             size=str(manifest['total_package_size'])
@@ -78,19 +99,13 @@ def compare_zip(root, files, archive):
     """Single-directory distribution only. Compare bytes without extracting or running files."""
     required={root.name+'/'+p.relative_to(root).as_posix():p for p in files}
     folders={parent.as_posix() for k in required for parent in PurePosixPath(k).parents}
-    seen=set()
     with ZipFile(archive) as z:
-        for member in z.infolist():
-            key=clean(member.filename[:-1] if member.is_dir() else member.filename)
-            require(key not in seen, f'Duplicate ZIP member: {key}')
-            seen.add(key)
-            require((member.external_attr >> 16) & 0o170000 != 0o120000, f'ZIP symlink: {key}')
+        for key, member in zip_members(z):
             if member.is_dir():
-                require(key in folders and member.file_size==0, f'Unexpected ZIP directory: {key}')
+                require(key in folders, f'Unexpected ZIP directory: {key}')
                 continue
             source=required.pop(key,None)
             require(source and member.file_size==source.stat().st_size, f'Unexpected ZIP file or size: {key}')
-            require(not member.flag_bits & 1, f'Encrypted ZIP member: {key}')
             with z.open(member) as packed, source.open('rb') as original:
                 require(digest(packed)==digest(original), f'ZIP content differs: {key}')
     require(not required, f'Missing ZIP files: {list(required)[:4]}')
@@ -134,5 +149,5 @@ if __name__ == '__main__':
             require(a.report and a.version and a.expect,'ZIP requires --report --version --expect')
             result['sha256']=pack(root,files,a.zip)
         print(json.dumps(result,ensure_ascii=False,indent=2))
-    except (ValueError,KeyError,TypeError,OSError,ET.ParseError,BadZipFile,RuntimeError) as exc:
+    except (ValueError,KeyError,TypeError,AttributeError,OSError,ET.ParseError,BadZipFile,RuntimeError) as exc:
         p.error(str(exc))

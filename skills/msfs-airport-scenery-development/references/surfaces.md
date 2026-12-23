@@ -2,7 +2,7 @@
 
 ## Design one pavement sample
 
-1. Pick a [stand](models.md#representative-stand) or movement area. Use existing imagery or simulator captures relevant to the question. Check construction phases from above, joints and tracks from the cockpit, aggregate, normals and paint edges up close.
+1. Pick a [stand](models.md#representative-stand) or movement area. Use [cleared observations](survey.md#rights-before-use) and applicable local markings standards. Check construction phases from above, joints and tracks from the cockpit, aggregate, normals and paint edges up close.
 2. Derive wear from wheel paths. Main wheels cut inside nosewheel turns. Trace trailers and bridge wheels separately. Place stains at service points and wear at stops. Follow drainage, traffic and repairs. Avoid blanket darkening and baked old paint.
 3. Cut out or blend replacements. Match color, joints, normal and roughness distributions and UV phase. Derive repeats from both physical spans independent of resolution. Leave mip gutters.
 4. Assign surfaces, projections, paint, text and paths separately. Verify [SDK behavior](sources.md). For terrain-baked projections check base and detail slots, LOD, rain and packed channels (typically G roughness only, ignoring metallic and AO). For `ASOBO_material_detail_map` check declaration, `detailColorTexture`, `detailNormalTexture`, `detailMetalRoughAOTexture` and scalar `UVScale`.
@@ -34,3 +34,5 @@ Inventory sign panels and shared light rows before removal. Verify surviving bea
 ## Edge transitions
 
 Match observed pavement, soil, gravel and turf bands to drainage, mowing and maintenance. Add documented grates and sparse planting clear of movement and sightlines. Favor seasonal vegetation and fade distant alpha cards. Inspect seams before blending.
+
+Trace the terminal frontage to access roads, parking, service gates and nearby land use. Check local traffic side, lane continuity, fencing, utilities, setbacks, road grades and native traffic conflicts. Match regional vegetation, density and seasonal cover. Inspect skyline and ground transitions from approach and street level. Recheck culling cost before extending the modeled area.

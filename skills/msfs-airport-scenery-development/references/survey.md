@@ -1,29 +1,31 @@
 # Survey control
 
-Set the [project](../assets/project.json) epoch, variant, scope and budgets. Include visible approaches and drainage. Separate construction phases.
+## Rights before use
 
-- **New** — Verify absence, identifier, location and status against the World Map, facilities, navaids and add-ons. Never borrow an identifier.
-- **Enhancement** — Compare fixed stock views and facility readback. Assign [ownership](../assets/ownership.csv) per layer. Keep working stock functions.
-- **Port** — Preserve the source. Confirm contributor and dependency rights. Check units, axes, instances, negative scale, material channels, emission, animation and GUIDs. Replace unavailable assets independently.
+Check the owner, license and permitted action **before opening, scanning, downloading or importing** any third-party project material. This applies to research, private work, repairs, ports, derived assets and distribution.
+
+- Without explicit authorization, never use another author's airport sources, compiled packages, models, components, vehicles, people, aircraft, textures, PBR maps, UVs, ground art, markings, lights, animations, profiles, GSX files or scripts. Free, paid, public and installed works have the same rule. Decompilation, extraction, conversion, editing, retopology and retexturing cannot supply permission.
+- Public screenshots, promotional images and in-simulator views of other scenery may guide quality only. Never sample, trace, reconstruct or aim to replicate the work. Build original geometry and materials from permitted real-site facts. Use SDK-native references only as the SDK and platform allow.
+- Link factual observations separately from actual material inputs. Check each contributor, upstream component, generated derivative and intended destination. Preserve terms, grant, date, author, version, restrictions and credit wording. Keep proof private. Pause uncertain uses, substitute original or cleared material, or request a specific grant. Continue independent work.
+
+| Ledger scope | Permitted handling after review |
+|---|---|
+| `own` | Document creation or complete rights. Check fonts, logos, liveries and likenesses separately. |
+| `licensed` | Verify compatible explicit terms including open licenses, public domain or CC0 provenance. Check edits, commercial use, platform, redistribution and notices per use. |
+| `reference` | Use real-site observations only as permitted. Exclude source pixels, meshes, crops and frames. |
+| `dependency` | Use authorized identifiers only. Record version and fallback. Exclude files. |
+| `unknown` | Keep out of production and delivery. Record metadata only. |
+
+Recheck [material IDs and grants](tools.md#project-setup-and-sources) before making derivatives, export, source transfer, runtime packaging and publicity. Review final files, history and obligations independently.
 
 ## Reuse local evidence
 
-1. Name the decision, feature, target date, required precision and intended use. Search the project's [evidence.csv](../assets/evidence.csv) with [`audit_evidence.py --find`](tools.md#project-setup-and-sources). Check linked records and unindexed local files before requesting sources.
-2. Read the relevant page, view or video interval. Check airport, coverage, effective dates, renovations, accuracy and rights. A verified hash confirms bytes only. **Stop** when traceable evidence covers the decision within tolerance, material conflicts are resolved and the use is permitted. Reuse its ID.
-3. Research only missing, stale, changed or disputed facts. Use codes, historic names and local or English terms. Prefer [authorities](sources.md), operators and designers. Resolve photo conflicts by capture date, lens, viewpoint and temporary works. Estimate dimensions from known spans and record residuals. Flag unseen areas and access limits. If further searches repeat the same evidence, mark uncertainty and continue independent work.
-4. Index one claim per stable ID. Record author, URI, page or time range, capture, publication, validity and access dates separately. Note resolution, method, confidence and uncertainty. Cache permitted originals once under `evidence/private/`. Share `local_file` (such as `private/plan.pdf`) and `sha256` across claims. Otherwise keep permitted metadata only. Give revisions new IDs and recheck linked assets.
+1. Set decision, date, precision and use. Search the [ledger](../assets/evidence.csv) and permitted caches first. Review only the relevant page, view or interval. A hash verifies bytes. Reuse an ID when the claim is current for the target period, within tolerance, resolved and permitted.
+2. For a gap try one targeted [primary source](sources.md) search and a complementary local-language, historical or operator search. Stop sooner when sufficient. Extend only for a distinct lead likely to change the decision. Avoid repeat downloads. Cache permitted originals once under `evidence/private/` with relative `local_file` and SHA-256. Otherwise keep metadata.
+3. Resolve conflicts by feature, effective period, authority, precision, viewpoint and construction phase. Separate observed facts, derived measurements and hypotheses. Record one claim per ID with source, author, coverage, method, uncertainty, capture, publication, validity and access dates. Give revisions new IDs.
+4. Check current charts, effective publications, supplements, closures and reopenings where applicable. Log [facilities](../assets/facilities.csv) per runway end or stand with heading reference, datum, displacement, distances and status. Separate threshold from field height, antennas from signals. If chart currency, critical facade views or facility configuration remain uncertain, protect known behavior and [bundle questions](workflow.md#resume-and-stop) before dependent changes.
 
-Review `use_scope` for each destination, including sources and publicity. A purchase or prior approval alone cannot justify redistribution.
-
-| Scope | Action |
-|---|---|
-| `reference` | Observe or measure where allowed. Exclude images, crops and frames from textures and public repositories. |
-| `own` | Review third-party logos, fonts, liveries and identifiable people. |
-| `dependency` | Reference permitted IDs. Record version and fallback. Exclude files. |
-| `licensed` | Verify owner, terms, permission date, derivatives, redistribution, commercial use and notices. |
-| `unknown` | Quarantine and seek an original alternative. |
-
-For current operations revalidate the effective AIP, AIRAC cycle, parking charts, supplements, notices and reopening records. Old photos cannot establish service status. Record each [facility and runway end](../assets/facilities.csv) separately with datum, heading reference, dimensions, displacement, declared distances, lights, spacing, direction and status. Distinguish field and threshold heights, procedures, frequencies and physical antennas. Leave unknowns blank.
+For a new airport verify identity, location and status against authorities, World Map and facilities. Never borrow an identifier. For enhancement assign [ownership](../assets/ownership.csv) and preserve working systems. For authorized ports preserve the source and check units, axes, instances, scale, materials, animations and GUIDs.
 
 ## Horizontal control
 

@@ -5,7 +5,9 @@ import math
 from pathlib import Path
 import struct
 
-from audit_uv import Unmeasured, accessor, buffer_path, entry, reject_link, require
+from audit_uv import Unmeasured, accessor, buffer_path, entry, reject_link
+
+from _inputs import read_json, require
 
 
 def numbers(values, count):
@@ -59,7 +61,7 @@ def load_model(path):
         raise Unmeasured('Expected source .gltf')
     require(not str(path).startswith(('\\\\', '//')), 'Use local models')
     reject_link(path)
-    doc = json.loads(path.read_text(encoding='utf-8-sig'))
+    doc = read_json(path)
     require(doc['asset']['version'] == '2.0', 'Expected glTF 2.0')
     buffers = []
     for b in doc.get('buffers', []):
@@ -133,7 +135,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     invalid = (KeyError, ValueError, TypeError, AttributeError, OSError, OverflowError)
     try:
-        rig = json.loads(args.design.read_text(encoding='utf-8-sig'))['rig']
+        rig = read_json(args.design)['rig']
     except invalid as exc:
         parser.error(str(exc))
     rows = []

@@ -1,72 +1,56 @@
 # Offline tools
 
-Run offline from the skill root with Python 3.9+ and its standard library. Examples abbreviate paths. Resolve scripts from the skill root and replace sample data paths with the project's absolute paths outside the skill. Add `-X utf8` if needed. Only setup, rig generation, self-tests and `--zip` write files directly. Checks emit JSON. Nonzero exits need review. Omit `--summary` to inspect details.
+Python 3.9+ standard library. Keep scripts together and run from the skill root on [permitted inputs](survey.md#rights-before-use) only. Replace example paths. Write outputs to the project. Use `-X utf8` when needed. Checks return JSON. Inspect warnings and omissions even on success. Only initialization, rig generation, self-tests and `--zip` write directly.
+
+[Setup and evidence](#project-setup-and-sources) · [Survey](#coordinate-checks) · [SDK and terrain](#sdk-inputs) · [UV](#lod-and-uv-checks) · [Jetways](jetways.md#tools) · [GSX](#gsx-profiles) · [Package](#community-packages) · [Delivery](#delivery-receipts) · [Regression](#test-selection)
 
 ## Project setup and sources
 
 ```sh
-python -B scripts/init_project.py ../airport-work --mode enhance
-python -B scripts/audit_evidence.py ../airport-work/evidence/evidence.csv --find "apron"
-python -B scripts/audit_evidence.py ../airport-work/evidence/evidence.csv --related ../airport-work/source/airport/facilities.csv --related ../airport-work/source/assets.csv
+python -B scripts/init_project.py ../work --mode new
+python -B scripts/audit_evidence.py ../work/evidence/evidence.csv --find apron --as-of 2026-01-15
+python -B scripts/audit_evidence.py ../work/evidence/evidence.csv --related ../work/source/airport/facilities.csv
+python -B scripts/audit_evidence.py ../work/evidence/evidence.csv --assets ../work/source/assets.csv --use runtime
 ```
 
-- Initialize an unused directory in `new`, `enhance` or `port` mode. Supply only confirmed `--ident`. Existing projects can map [planning fields](../assets/project.json), ownership, facilities, assets, [test records](workflow.md) and release templates onto current files.
-- [Find local evidence](survey.md#reuse-local-evidence) by case-insensitive substring of ID, object, claim, view, author, URI, path or hash. `--find` checks files and rights fields for matches only. Review dates, confidence, `use_scope` and `file_state`. Zero matches is valid. Blocked matches exit 1. Invalid inputs exit 2.
-- Omit `--find` to audit the populated UTF-8 [ledger](../assets/evidence.csv). Keep capture and effective dates separate. Keep `reference`, `dependency` and `unknown` out of packages. For `licensed` and `dependency` supply `terms_uri`, `permission_record` and `attribution`. Check all rights including `own` assets separately. A `sha256` requires a matching `local_file` inside the ledger directory.
-- Repeat `--related` for populated tables with `id`, `asset_id` or `facility_id` and `evidence_id` or `evidence_ids`. Separate case-insensitive IDs with semicolons, pipes or CSV-quoted commas. Resolve `blocked` by table, line and ID. Investigate `review`.
+- Initialize an unused directory in `new`, `enhance` or `port`. Supply only a verified `--ident`. Adapt existing records in place.
+- Search the [ledger](../assets/evidence.csv) by ID, subject, claim, view, author, URI, path or hash. Zero matches proves nothing. Omit selectors for a full ledger audit. Keep local files under the ledger directory. Document cache rights in `permission_record` for references. Inspect dates, confidence, review flags and hashes. `--as-of` checks declared inclusive ISO date ranges. Incomplete or expired windows block. Capture dates alone establish no currency.
+- `--related` audits the entire ledger and resolves links without certifying use. Triage unrelated failures separately. For actual ingredients use `--assets` with a scoped [asset table](../assets/assets.csv). Separate observations in `evidence_ids` from all embedded or transformed inputs in `material_ids`, including originals. Separate IDs and uses with semicolons. Repeat the table flag for more files.
+- Run once per action with `--use author` (include in work), `modify`, `runtime`, `source` or `publicity`. Each input needs `own` or `licensed`, source URI, author, a creation or grant record in `permission_record` and that action in `permitted_uses`. Record terms and attribution for licenses and dependencies. Strict mode checks linked records only. Reconcile actual files and grants independently. Blocked exits 1, bad input 2.
 
 ## Coordinate checks
 
 ```sh
-python -B scripts/geo_check.py ../airport-work/tests/anchors.json --calibrate
-python -B scripts/check_axis.py ../airport-work/tests/samples.json --summary
+python -B scripts/geo_check.py ../work/tests/anchors.json --calibrate
+python -B scripts/check_axis.py ../work/tests/samples.json --summary
 ```
 
-Use WGS84 `[lat, lon]` in degrees, east positive, bearings clockwise from true north. Both planar checks have projection error and a 10 km limit. Check heights separately. Mirrored calibration or excess error returns 1, invalid input returns 2.
+Use WGS84 [latitude, longitude] degrees and local ECEF tangent projections within 10 km and below 85° absolute latitude. Recheck legacy linear-scale calibrations. Check heights separately.
 
-- **Controls.** Save the `coordinates` object alone with `origin`, `axis_true_deg`, optional ordered `axis_endpoints` for length and bearing error, and nonempty `points` with `id`, `lat_lon`. Calibration needs three distinct, non-collinear controls with unique IDs, independent `expected_m` as `[along, right]` and `tolerance_m`. Omit `--calibrate` for conversion. `tested: 0` verifies nothing.
-- **Runway.** Follow the [axis example](survey.md#axis-residuals) with ordered thresholds and an independent side control. Summary retains group statistics, totals and the five largest errors over tolerance.
+- **Controls.** Pass the `coordinates` object with origin, true axis degrees, optional ordered `axis_endpoints` and points with unique ID and `lat_lon`. Calibration requires three distinct non-collinear controls with independent `expected_m` [along, right] and `tolerance_m`. Omit the flag for conversion. `tested: 0` verifies nothing.
+- **Runway.** Use the [axis example](survey.md#axis-residuals) and lateral control. Summary keeps groups and five largest failures.
 
 ## SDK inputs
 
 ```sh
-python -B scripts/audit_sdk.py ../airport-work/sdk/Project.xml --summary
+python -B scripts/audit_sdk.py ../work/sdk/Project.xml --summary
 ```
 
-- **Coverage.** Follow `Packages/Package` to supported `AssetDir` groups under the project root. Summary counts warnings and inline heightmaps, showing the first five each. Check XML, duplicate ModelInfo GUIDs, explicit or inferred LOD files, external glTF buffers and images. `--bitmap-config` requires adjacent `image.ext.xml`. Validate GLB, extensions, normals, orientation and compiled output separately.
-- **Network.** Art-only projects are allowed. Use `--strict-local-network` for complete fixed-wing data only. It requires an Airport, local references, explicit JETWAY bindings and an undirected route from each aircraft stand to a RUNWAY edge. Review inheritance, light presets, shared keys and `DeleteAirport`. `--near-m 1` screens stand centers only.
-- **Strict options.** Empty networks may only warn. Set per-Airport `--min-parking` excluding VEHICLE, FUEL and DOCK_GA, `--min-runway-paths` for unique undirected edges and `--min-jetways` for distinct parking keys. `--check-holds` blocks any stand still reaching a runway after removing HOLD_SHORT and HOLD_SHORT_NO_DRAW nodes. Check doors, clearance, direction, paint and ATC separately.
-- **Terrain.** Require finite inline samples whose nonzero count divides evenly by positive Heightmap width in columns. Rectangle width measures ground distance. Compare `inventory.heightmaps` with the [intended grid](survey.md#terrain-handoff) for missing whole rows, transposition, single rows or columns. Check external data separately.
-- **Budgets.** Filename LOD totals count triangle lists, excluding strips, fans and instance multiplication. PNG estimates assume 8 bits per pixel with full mips once per active path. Check duplicate content, other formats and runtime residency independently.
+- Trace active `AssetDir` groups. Inspect GUIDs, LOD files, external buffers, images, triangle-list counts by filename LOD and estimated PNG cost. `--bitmap-config` requires adjacent descriptors. Validate GLB, extensions, quantization and runtime budgets separately.
+- For complete local fixed-wing networks add `--strict-local-network`. Check references, eligible jetway keys and undirected stand-to-runway connectivity. Optional per-airport minima are `--min-parking` (excludes VEHICLE, FUEL and DOCK_GA), `--min-runway-paths` and `--min-jetways`. Use `--check-holds` only where all approaches require holds. Review `--near-m` center proximity, direction, exclusions, light presets, AI and ATC independently.
+- Inspect finite inline heights and rectangular dimensions. To catch missing whole rows or tiles use `--heightmap-plan grids.json` with a complete independent list like `[{"file":"Scene/site.xml","index":0,"columns":3,"rows":2}]`. Paths are project-relative, indices zero-based per XML including external tiles. Inspect external data separately. Omit summary for full warnings and tiles.
 
 ## LOD and UV checks
 
 ```sh
-python -B scripts/audit_uv.py ../airport-work/sdk/PackageSources/ModelLib --summary
+python -B scripts/audit_uv.py ../work/sdk/ModelLib --summary
 ```
 
-Supply a directory or glTF 2.0 file. Keep external buffers within the scan root or single file’s parent. Links and remote buffers fail. Summary groups by filename LOD and shows up to five flagged files, blocked first. Compare XML LODs and review absent materials, solid colors, missing UVs, zero-area triangles and intentional point samples.
-
-`--max-ratio` in [0, 1] fails any primitive above that zero-area fraction, missing UVs, skipped data or no measurable primitive. `--require-base-color` requires measurable base-color UVs throughout. Check GLB, compressed or sparse data, images, compiled quantization and mips separately.
+Scan a source directory or glTF with local external buffers. Compare filename LOD totals and flagged primitives with XML. `--max-ratio` (0–1) rejects excessive zero-area UVs per primitive, missing UVs, skipped data or no measurable primitive. `--require-base-color` requires measurable base-color UVs throughout. Review intentional samples, missing images, solid colors and unsupported formats separately.
 
 ## Jetway tools
 
-Copy [the synthetic design](../assets/jetway.json) into the project as `design.json`. Follow the [rig contract](jetways.md#rig-and-art). Use private local output paths. Keep the fleet index outside source control and packages.
-
-```sh
-python -B scripts/jetway_fleet.py --addon ../flyable --default ../stock --ai ../traffic --gsx > ../fleet.json
-python -B scripts/jetway_reach.py ../design.json ../fleet.json --gsx --summary
-python -B scripts/jetway_rig.py ../design.json --out ../Bridge
-python -B scripts/jetway_rig.py ../design.json --check ../Bridge
-python -B scripts/jetway_mesh.py ../design.json ../Bridge/model/Bridge_LOD00.gltf ../Bridge/model/Bridge_LOD01.gltf
-python -B scripts/jetway_rig.py ../design.json --check ../Bridge --hood-fleet ../fleet.json
-```
-
-- **Fleet.** Supply disjoint physical roots by source, repeating flags as needed. The scanner reads nested `flight_model.cfg` files, checks index-zero gear and forward left passenger exit, adds the datum in feet, then converts to metres. Review variant identity, inherited fields and every `unresolved` row. Exit 0 means at least one candidate. For iteration supply the same roots and `--reuse ../fleet.json`, redirect to a **different** file. Reuse trusts file identity, size and timestamp. Omit it to refresh hashes.
-- **Coverage.** An external fleet replaces inline examples. Run `python -B scripts/jetway_reach.py assets/jetway.json --summary` for a synthetic rehearsal. For verified manual inputs use the example fields and a unique ID per variant with source `addon`, `default`, `ai`, `reference` or `envelope`. `door_rfu_m` is origin-relative right, forward, up. `sill_m` already includes static height. Port yaw is near −90°. Preserve provenance. List missing types in `unresolved` with ID and reason. Both `--gsx` flags enable separate adjacent `gsx.cfg` nose and exit sensitivity where readable. Verify the live profile chain separately.
-- **Reach.** Set stress half-ranges, descending gaps through zero, sampling Hz and reserves. `test_normals` adds perpendicular and mirrored normals. `sweep_radius_m` bounds the half-width including appendages against obstacle discs. The solver samples coordinated joint ramps, a level cab and axle-center ground lock on a plane. Reverse follows the same samples. Failed targets skip replay. Exit 1 flags failed sets, unresolved inputs, invalid requested sidecars or uncovered stands. Check `by_source` before totals, span exclusions, first failures and `boundaries` [margin, stand, aircraft, source, mode]. Joint margins use approach and contact, lift and obstacle margins include sampled travel. Check the full report for stow and path failures. The tool cannot infer fleet completeness, full hull clearance or simulator timing.
-- **Rig and art.** Example title `Bridge` determines filenames and GUIDs. Generate into a new directory. Run `--check` for named parents, TRS, curves, controls and graph. Only after adding art, supply every LOD to the mesh check. It measures Sill, Contact, Rolling, Tunnel, Extend and optional SleeveDetail3 against `tolerance_m` and the measured `mouth_m` [clear half-width, bottom Y, top Y]. Require rigid glTF with external float data. Check packed geometry and unsupported sources separately. Register the completed SimObject asset group and verify [airport bindings](operations.md#jetway-integration).
-- **Seal.** Use material `SealFoam` on both Deployment meshes and Top_Vertical. With verified tracks, `--hood-fleet` samples pad travel and vertical overlap through deploy, hold and return at 30 Hz. Use the stand fleet. Review missing, clipped or stationary inputs and lost overlap. These projections cannot establish contact or passage.
+Use [fleet index, reach, rig and mesh commands](jetways.md#tools) only for applicable stands.
 
 ## GSX profiles
 
@@ -74,60 +58,54 @@ python -B scripts/jetway_rig.py ../design.json --check ../Bridge --hood-fleet ..
 python -B scripts/audit_gsx.py profile.ini expected.json --baseline approved.ini
 ```
 
-Use your own UTF-8 INI with `[general]`. Match editor sections to stands by position, heading and parking key. Avoid inferring names from XML indices. Include only independently verified fields in expectations like this synthetic case.
+Compare your own UTF-8 INI with `[general]` against independent fields such as these.
 
 ```json
-{"gate 1":{"airlinecodes":["AAA","BBB"],"hasjetway":true,"pushback":3,
+{"gate 1":{"airlinecodes":["AAA"],"hasjetway":true,"pushback":3,
  "position":{"lat":0,"lon":0,"heading":0,"tolerance_m":1,"tolerance_deg":0.3}}}
 ```
 
-Compare space-separated three-letter operator codes as a set (`[]` means none), jetway 0/1 and `this_parking_pos` by spherical distance and wrapped heading with a common reference. Verify pushback enums and `unchecked_sections`. Use `--baseline` for operator edits only. It permits changes to general scenario, creator and notes, plus stand airline codes and handling and catering textures. Check [scripts, providers and routes](operations.md) separately.
+Match stand keys, position and heading reference. Check `unchecked_sections`, operator sets, enums and [routes](operations.md#gsx-pro). Use `--baseline` only for operator edits. It allows general scenario, creator and notes plus stand codes, handling and catering textures.
 
 ## Community packages
 
 ```sh
-python -B scripts/verify_package.py ../run/Packages/package-id --version 1.0.0 --report ../run/_PackageInt/_RPTErrors.xml --expect scenery/airport.bgl
+python -B scripts/verify_package.py ../run/Packages/package-id --package-id package-id --version 1.0.0 --report ../run/_PackageInt/_RPTErrors.xml --expect scenery/airport.bgl
 ```
 
-- One SCENERY directory needs root `manifest.json` and `layout.json`. Check paths, sizes, duplicates and extras. `--package-id package-id` checks folder name, optional ContentHistory path and ID, and any declared total against layout payload size.
-- Append `--zip ../run/airport.zip` to create a verified archive and `.sha256` at unused paths outside the package. Requires version, matching XML report without RPTError and at least one nonempty `--expect` output. Retry interrupted builds at fresh paths.
-- Use `--check-zip ../run/airport.zip` instead to compare names, sizes and bytes without extraction and report SHA-256. Verify build identity, SDK exit, logs, BGLs and installation separately. Use dedicated checks for multi-package ZIPs, extra documents, other reports and Marketplace exports.
+Check one SCENERY folder against manifest, layout, sizes and paths. `--package-id` also checks optional history and total size. Add `--zip ../run/airport.zip` for a new archive and SHA-256 outside the package. Requires version, report and nonempty expected output. Use `--check-zip` instead for byte comparison. Verify SDK success, build identity and installation separately.
 
 ## Delivery receipts
 
 ```sh
-python -B scripts/verify_delivery.py ../release ../review/SHA256SUMS --expect airport.zip --expect extras/services.zip --page-only
+python -B scripts/verify_delivery.py ../release ../review/SHA256SUMS --expect airport.zip --require-member airport.zip/pkg/LICENSE
 ```
 
-Freeze each SHA-256 independently as 64 hex digits, two spaces and a release-relative path per line. Repeat `--expect` for every download. Recheck members and refresh receipts after approved repacks.
-
-For Flightsim.to, place instructions on the listing. `--page-only` flags TXT at every directory depth inside listed ZIPs. Allow required notices by exact path with `--keep-txt airport.zip/pkg/terms.txt`. Missing entries, changed bytes or flagged files exit 1. Invalid input exits 2. Review unlisted files, nested archives, licenses and receipt trust separately.
+Freeze independent SHA-256 receipts as 64 hex digits, two spaces and a relative path. Repeat flags per download or required nonempty member. Check notice hashes against approved content. Optional `--page-only` flags TXT files except exact required `--keep-txt archive.zip/path.txt` entries. Review nested archives, unlisted files and rights separately. Refresh after approved repacks.
 
 ## Test selection
 
-A `view` case requests visual evidence. Even with `--full`, apply the [preview rules](models.md#blender-previews) before rendering. Group related props in one case and track their shared inputs.
+```sh
+python -B scripts/triage.py ../work --keys
+```
 
-For frequent rebuilds, map existing records to the optional `checks` object of `project.json`. Omit this step for a one-off check. Example entries use project-relative files.
+For repeat projects populate `checks` in [project.json](../assets/project.json). Use `static`, `proxy`, `view` or `sim`, exact project-relative files, tool versions, conditions and criteria as in this example.
 
 ```json
 {
-  "grade": {"kind":"static","context":"datum A, audit 2","inputs":["source/grade.csv"]},
-  "final": {"kind":"sim","context":"build 1, aircraft A, dusk","inputs":["builds/field.bgl"],"after":["grade"]}
+  "grade":{"kind":"static","context":"datum A, audit 2","inputs":["source/grade.csv"]},
+  "final":{"kind":"sim","context":"build 1, aircraft A, dusk","inputs":["builds/field.bgl"],"after":["grade"]}
 }
 ```
 
-```sh
-python -B scripts/triage.py ../airport-work --keys
-```
-
-Use `static`, `view` or `sim`. Declare every relevant file under `inputs`, tool versions, conditions and criteria under `context`, and prerequisite case IDs under `after`. Run prerequisites first. Append one row per result in [test runs](../assets/test-runs.csv) using the case ID, returned input_sha256, actual status, relative evidence_path and SHA-256 of that evidence. Never record a pass without executing the test.
-
-Omit `--keys` on resume. Only a matching latest pass with intact proof and reusable dependencies qualifies for review. Missing inputs prevent reuse. Resolve gaps and refresh keys before testing. The plan cannot infer undeclared dependencies or new files. Use `--full` to schedule every declared case for [full verification](verification.md#select-checks). Exit zero means planning succeeded.
+Run prerequisites first. Save actual status, case ID, returned input SHA-256 and proof path and hash in [test runs](../assets/test-runs.csv). Omit `--keys` on resume. Repeat `--only grade` for changed cases to include consumers and prerequisites without hashing unrelated files. Only the latest matching pass with intact proof and reusable dependencies qualifies. Add new dependencies explicitly. `--full` schedules all declared cases. Planning cannot certify coverage or order [renders](models.md#blender-previews).
 
 ## Regression tests
 
+Before writing a generator check this index, then cleared project tools for compatible coordinates, LOD, texture, terrain, marking or build steps. Extend a match first. Promote recurring, proven operations here when reuse saves more than maintenance. Parameterize site data and paths, document inputs and limits, and add small success and failure cases. Keep one-off generators in the project.
+
 ```sh
-python -B -S scripts/selftest.py ../airport-work-test
+python -B -S scripts/selftest.py ../fresh-test
 ```
 
-Use a fresh directory. Inspect `tests/results.json` for cases, passes and exclusions. Temporary suites also test deliberate failures. Never install fixtures or infer SDK, visual, simulator or service acceptance.
+Use a new directory. Inspect `tests/results.json` for synthetic passes and exclusions. Never install fixtures.

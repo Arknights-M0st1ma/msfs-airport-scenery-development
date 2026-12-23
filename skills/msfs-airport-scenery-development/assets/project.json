@@ -3,6 +3,7 @@
   "mode": "",
   "airport_ident": null,
   "epoch": null,
+  "local_basis": {"authority": null, "operator": null, "standards": [], "conditions": []},
   "scope": [],
   "baseline": {"commit": null, "variant": null, "sim_build": null, "sdk_build": null, "nav_cycle": null},
   "delivery": {"project_xml": null, "package_id": null, "version": null, "target": null},
@@ -11,6 +12,6 @@
   "variants": [],
   "dependencies": [],
   "checks": {},
-  "resume": {"decision": null, "reason": null, "evidence": null, "next": null},
+  "resume": {"completed": [], "decision": null, "reason": null, "evidence": null, "next": null},
   "open_questions": []
 }

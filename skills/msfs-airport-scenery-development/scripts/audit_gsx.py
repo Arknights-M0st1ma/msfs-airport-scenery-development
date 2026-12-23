@@ -6,10 +6,7 @@ import math
 from pathlib import Path
 import re
 
-
-def require(ok, message):
-    if not ok:
-        raise ValueError(message)
+from _inputs import read_json, require
 
 
 def load(path):
@@ -94,7 +91,7 @@ if __name__=='__main__':
     cli.add_argument('--baseline',type=Path,help='Protect non-operator fields in an operator-only revision')
     args=cli.parse_args()
     try:
-        data=json.loads(args.expectations.read_text(encoding='utf-8-sig'))
+        data=read_json(args.expectations)
         print(json.dumps(compare(args.profile,data,args.baseline),ensure_ascii=False,indent=2))
     except (ValueError,TypeError,KeyError,OSError,configparser.Error) as exc:
         cli.error(str(exc))

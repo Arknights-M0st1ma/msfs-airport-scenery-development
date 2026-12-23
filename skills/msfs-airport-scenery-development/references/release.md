@@ -16,12 +16,12 @@ Resolve the tested subdirectory and variant against local changes, issues, build
 - **Coverage.** Apply [full verification](verification.md#select-checks). Block final acceptance for known load failures, lost navigation, duplicated operational facilities or unavailable core service. State untested combinations.
 - **Identity.** Reconcile ID, definition filename, version, author, folder, manifest, layout and optional ContentHistory. For renames, whitelist metadata changes and compare remaining bytes. Verify retained virtual paths still resolve. Rebuild changes to internal links or signatures. Avoid binary substitutions.
 - **Inventory.** Compare each [final archive](tools.md#delivery-receipts) to its own member allowlist and frozen receipt. Check path, size, CRC and SHA-256. Recheck after every repack or comment change. Extract to an empty directory and verify installation depth, prior IDs, conflicts, profile matching, removal and recovery. Record runtime loading separately.
-- **Rights.** Review charts, imagery, DEM, maps, fonts, trademarks, liveries, dependencies and derivatives. Inspect debug files, user paths, metadata and history. Keep mandatory notices accessible as licensed. Replace assets whose terms cannot be met.
+- **Rights.** Match actual members and upstream inputs to [cleared actions](survey.md#rights-before-use). Run [material checks](tools.md#project-setup-and-sources) per source, runtime and publicity target. Review terms, notices, metadata, paths and history. Freeze required notice paths and hashes before packing. Replace incompatible content.
 - **Restore.** Verify the source backup independently, reopen the assembly and resolve textures and dependencies. Document irreproducible steps and unbuilt variants.
 
-## Flightsim.to listing
+## Publication
 
-Check the [live form and rules](sources.md) for type, license, media and file limits. Follow the [listing template](../assets/release.md) for page-only instructions. Supply one independently installable main file and separate optional profiles with compatibility and removal steps.
+Check the [live form and rules](sources.md) for type, license, media and file limits. Follow the [listing template](../assets/release.md) for installation and credits. Use page-only instructions only when requested or required. Retain all mandatory files. Supply one independently installable main file and separate optional profiles with compatibility and removal steps.
 
 Prefer actual candidate captures with version, location, aircraft, weather and time. Check cover legibility at thumbnail size. Identify external add-ons and renders. Omit misleading old views and fabricated effects.
 

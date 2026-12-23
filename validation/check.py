@@ -51,7 +51,7 @@ def check(skill, result=None):
                 require([r[0] for r in rows[1:]] == [f"{i:02}" for i in range(1, 13)], "Stage coverage")
         else:
             require(p == skill / "agents/openai.yaml", f"Unexpected file in distribution: {p}")
-    linked = set()
+    linked, resources = set(), set()
     count = 0
     for doc, text in docs.items():
         base = skill if skill in doc.parents else ROOT
@@ -71,21 +71,32 @@ def check(skill, result=None):
                         f"{doc.name}: invalid fragment {href}")
             if doc == entry:
                 linked.add(target)
+            if skill in doc.parents:
+                resources.add(target)
             count += 1
     missing = set((skill / "references").glob("*.md")) - linked
     require(not missing, f"Unreachable from SKILL.md: {missing}")
-    examples = re.findall(r"^python\b.*?scripts/([\w-]+\.py)\b", docs[skill / "references/tools.md"], re.M)
-    commands = {s.name for s in (skill / "scripts").glob("*.py") if not s.name.startswith("test_")}
-    require(commands == set(examples), "Document each tool and remove stale commands")
+    missing = {p for p in files if skill / "assets" in p.parents} - resources
+    require(not missing, f"Undocumented assets: {missing}")
+    examples = [match for doc in linked if doc in docs
+                for match in re.findall(r"^python\b.*?scripts/([\w-]+\.py)\b(.*)$", docs[doc], re.M)]
+    commands = {s.name for s in (skill / "scripts").glob("*.py") if not s.name.startswith(("test_", "_"))}
+    require(commands == {name for name, _ in examples}, "Document each tool and remove stale commands")
     for script in sorted(commands):
-        subprocess.run([sys.executable, "-B", "-S", str(skill / "scripts" / script), "--help"],
-                       cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+        help_text = subprocess.check_output([sys.executable, "-B", "-S", str(skill / "scripts" / script),
+                                             "--help"], cwd=ROOT, text=True)
+        for name, args in examples:
+            if name == script:
+                for option in re.findall(r"(?<!\S)--[\w-]+", args):
+                    require(re.search(re.escape(option) + r"(?![\w-])", help_text),
+                            f"Unknown documented option {option} for {name}")
     print(f"{len(files)} packaged files, {len(linked)} direct references, {count} local links, "
           f"{len(commands)} working CLI entry points, {len(examples)} documented calls")
     if result:
         baseline = json.loads((ROOT / "validation/results.json").read_text(encoding="utf8"))
         observed = json.loads(result.read_text(encoding="utf8"))
         require(observed["passed"] == len(observed["cases"]) == baseline["passed"]
+                and observed["excluded"] == baseline["excluded"]
                 and sorted(observed["cases"]) == sorted(baseline["cases"]), "Regression case set changed")
         print(f"Matched {observed['passed']} regression cases")
 

@@ -68,6 +68,19 @@ class Triage(unittest.TestCase):
         self.assertEqual(result['reuse_candidates'], ['grade'])
         self.assertEqual(result['missing_inputs'], ['beam', 'final'])
 
+    def test_duplicate_case(self):
+        (self.root / 'project.json').write_text('{"checks":{"a":{},"a":{}}}', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'Duplicate JSON key: a'):
+            select(self.root)
+
+    def test_shared_json_reader(self):
+        self.path.write_bytes(json.dumps(self.plan).encode('utf-16'))
+        self.assertEqual(set(select(self.root)['reuse_candidates']), set(self.keys))
+        for invalid in ('NaN', 'Infinity', '-Infinity', '1e500'):
+            self.path.write_text('{"value":' + invalid + '}', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'Non-finite JSON number'):
+                select(self.root)
+
     def test_bad_dependency(self):
         for dep in ('final', 'absent'):
             self.plan['checks']['grade']['after'] = [dep]
@@ -80,3 +93,31 @@ class Triage(unittest.TestCase):
         self.save()
         with self.assertRaises(ValueError):
             select(self.root)
+
+    def test_scope_keeps_consumers_and_support(self):
+        self.plan['checks']['final']['after'].append('paint')
+        self.plan['checks']['remote'] = dict(kind='static', context='unrelated', inputs=['absent'])
+        self.save()
+        (self.root/'lamp').write_bytes(b'new housing')
+        result = select(self.root, keys=True, only=['beam'])
+        self.assertEqual(result['reuse_candidates'], ['grade', 'paint'])
+        self.assertEqual(result['run'], dict(static=[], view=['beam'], sim=['final']))
+        self.assertNotIn('remote', result['input_sha256'])
+        self.assertFalse(result['missing_inputs'])
+        with self.assertRaises(ValueError):
+            select(self.root, only=['misspelled'])
+
+    def test_proxy_cannot_clear_simulator(self):
+        self.plan['checks']['final']['kind'] = 'proxy'
+        self.save()
+        plan = select(self.root, only=['final'])
+        self.assertEqual(plan['run']['proxy'], ['final'])
+        self.assertNotIn('final', plan['reuse_candidates'])
+
+    def test_reject_malformed_history(self):
+        log = self.root/'tests/test-runs.csv'
+        data = log.read_text(encoding='utf8')
+        for bad in (data.replace('variant,', 'status,'), data+'final,pass\n'):
+            log.write_text(bad, encoding='utf8')
+            with self.assertRaisesRegex(ValueError, 'test-runs'):
+                select(self.root)

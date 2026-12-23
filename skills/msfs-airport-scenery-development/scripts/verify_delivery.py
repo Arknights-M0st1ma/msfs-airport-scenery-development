@@ -5,10 +5,12 @@ from pathlib import Path
 import re
 from zipfile import BadZipFile, ZipFile
 
-from verify_package import clean, digest, require
+from verify_package import clean, digest, zip_members
+
+from _inputs import require
 
 
-def check(root, sums, expected=(), page_only=False, keep_txt=()):
+def check(root, sums, expected=(), page_only=False, keep_txt=(), require_member=()):
     root = Path(root).resolve(strict=True)
     require(root.is_dir(), 'Expected release directory')
     entries = {}
@@ -23,7 +25,10 @@ def check(root, sums, expected=(), page_only=False, keep_txt=()):
     require(entries, 'Empty digest list')
     require(page_only or not keep_txt, '--keep-txt requires --page-only')
     allowed = {clean(p) for p in keep_txt}
-    results, blocked = [], []
+    require(all(p.lower().endswith('.txt') for p in allowed), 'Expected .txt for --keep-txt')
+    needed = allowed | {clean(p) for p in require_member}
+    require(all('.zip/' in p.lower() for p in needed), 'Expected archive.zip/path for required members')
+    results, blocked, verified = [], [], []
     for required in expected:
         if clean(required).casefold() not in entries:
             blocked.append('Not in digest list: ' + required)
@@ -38,16 +43,22 @@ def check(root, sums, expected=(), page_only=False, keep_txt=()):
         results.append(dict(path=rel, size=file.stat().st_size, expected=frozen, actual=actual))
         if actual != frozen:
             blocked.append('SHA-256 mismatch: ' + rel)
-        if page_only and rel.lower().endswith('.zip'):
+            continue
+        if rel.lower().endswith('.zip'):
             with ZipFile(file) as z:
-                for member in z.infolist():
+                for name, member in zip_members(z):
                     if member.is_dir():
                         continue
-                    path = rel + '/' + clean(member.filename)
-                    if path.lower().endswith('.txt') and path not in allowed:
+                    path = rel + '/' + name
+                    if path in needed and member.file_size:
+                        with z.open(member) as stream:
+                            verified.append(dict(path=path, sha256=digest(stream)))
+                        needed.remove(path)
+                    if page_only and path.lower().endswith('.txt') and path not in allowed:
                         blocked.append('Review TXT in distribution: ' + path)
-    return dict(files=results, blocked=blocked,
-                scope='Listed file bytes only. Verify trust, archive members and applicability separately.')
+    blocked.extend('Missing or empty ZIP member: ' + p for p in sorted(needed))
+    return dict(files=results, verified_members=verified, blocked=blocked,
+                scope='Listed bytes, ZIP names and requested members. Review inventory, trust and rights separately.')
 
 
 if __name__ == '__main__':
@@ -56,10 +67,11 @@ if __name__ == '__main__':
     parser.add_argument('sums', type=Path)
     parser.add_argument('--expect', action='append', default=[], help='Required relative path, repeatable')
     parser.add_argument('--page-only', action='store_true', help='Flag TXT files inside listed distribution ZIPs')
-    parser.add_argument('--keep-txt', action='append', default=[], help='Exact archive.zip/path/required.txt exception')
+    parser.add_argument('--keep-txt', action='append', default=[], help='Require and allow this nonempty archive.zip/path.txt with --page-only')
+    parser.add_argument('--require-member', action='append', default=[], help='Required nonempty archive.zip/path, exact and repeatable')
     args = parser.parse_args()
     try:
-        result = check(args.root, args.sums, args.expect, args.page_only, args.keep_txt)
+        result = check(args.root, args.sums, args.expect, args.page_only, args.keep_txt, args.require_member)
     except (OSError, ValueError, RuntimeError, BadZipFile) as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))

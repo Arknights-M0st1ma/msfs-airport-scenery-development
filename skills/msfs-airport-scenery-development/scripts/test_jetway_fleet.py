@@ -80,6 +80,37 @@ class Fleet(unittest.TestCase):
                 self.assertEqual(len(json.loads(run.stdout)["unresolved"]), code)
                 self.assertEqual(path.read_text(encoding="ascii"), data)
 
+    def test_local_tree_only(self):
+        with patch.object(Path, "lstat", side_effect=AssertionError("unexpected remote access")):
+            with self.assertRaisesRegex(ValueError, "local"):
+                scan([("ai", Path("//example.invalid/share/traffic"))])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "flight_model.cfg").write_bytes(CFG.encode())
+            (root / "gsx.cfg").write_text("[exit1]", encoding="ascii")
+            with patch.object(Path, "read_bytes", side_effect=AssertionError("unexpected read")):
+                for target in (root, root / "flight_model.cfg", root / "gsx.cfg"):
+                    def guard(path):
+                        if path == target:
+                            raise ValueError("Rejected link")
+                    with patch("jetway_fleet.reject_link", side_effect=guard):
+                        with self.assertRaisesRegex(ValueError, "Rejected link"):
+                            scan([("addon", root)], gsx=True)
+
+    def test_errors_do_not_copy_config_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            native_file = root / "flight_model.cfg"
+            native_file.write_text(CFG.replace("wing_span=100", "wing_span=private"), encoding="ascii")
+            result = scan([("addon", root)])
+            self.assertIn("wing_span", result["unresolved"][0]["reason"])
+            self.assertNotIn("private", result["unresolved"][0]["reason"])
+            native_file.write_text(CFG, encoding="ascii")
+            for data in ("private", "[exit1]\npos=private 1 2"):
+                (root / "gsx.cfg").write_text(data, encoding="ascii")
+                row, = scan([("addon", root)], gsx=True)["aircraft"]
+                self.assertNotIn("private", row["gsx_issue"])
+
 
 if __name__ == "__main__":
     unittest.main()

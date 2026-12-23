@@ -130,8 +130,9 @@ class References(unittest.TestCase):
         self.assertNotIn('private details', run.stdout)
         self.assertEqual(before, self.ledger.read_bytes())
         self.assertEqual(audit(self.ledger, find='INVALID/chart')['matches'], [item])
-        with self.assertRaisesRegex(ValueError, 'file not found'):
-            audit(self.ledger)
+        with patch('audit_evidence.lookup_file', return_value='metadata_only') as lookup:
+            self.assertIn('unknown rights', audit(self.ledger)['blocked'][0])
+            self.assertEqual(lookup.call_count, 1)
 
     def test_shared_file_hashed_once_and_each_claim_checked(self):
         cache = self.ledger.parent/'private/photo.bin'
@@ -157,9 +158,74 @@ class References(unittest.TestCase):
         self.assertEqual(run.returncode, 1, run.stderr)
         result = json.loads(run.stdout)
         self.assertEqual([r['file_state'] for r in result['matches']],
-                         ['unhashed', 'missing', 'unsafe', 'unsafe'])
+                         ['quarantined', 'missing', 'unsafe', 'unsafe'])
         self.assertEqual(len(result['blocked']), 4)
         self.assertIn('unknown rights', result['blocked'][0])
+        self.assertEqual(audit(self.ledger)['blocked'], result['blocked'])
+
+    def test_declared_material_and_observation(self):
+        self.write_ledger(dict(id='A', permission_record='creator log', permitted_uses='author|runtime'),
+                          dict(id='B', use_scope='reference'), dict(id='C', use_scope='unknown'),
+                          dict(id='D', use_scope='licensed', permission_record='license',
+                               terms_uri='local:terms', attribution='credit', permitted_uses='runtime,modify'))
+        self.assets.write_text('asset_id,evidence_ids,material_ids\nM1,B,a;D\nM2,,A\n', encoding='utf-8')
+        args = ('audit_evidence.py', self.ledger, '--assets', self.assets)
+        success = cli(*args, '--use', 'runtime')
+        self.assertEqual(success.returncode, 0, success.stderr)
+        result = json.loads(success.stdout)
+        self.assertEqual((result['related_rows'], result['materials']), (2, 2))
+        self.assertTrue(result['review'])
+        self.assertEqual(cli(*args).returncode, 2)
+        self.assertEqual(cli(*args, '--use', 'source').returncode, 1)
+        self.assertEqual(cli('audit_evidence.py', self.ledger, '--use', 'source').returncode, 2)
+
+    def test_material_permissions_and_missing_inputs(self):
+        self.assets.write_text('asset_id,material_ids\nM1,A\n', encoding='utf-8')
+        valid = dict(id='A', permission_record='record', attribution='credit',
+                     permitted_uses='modify', terms_uri='local:terms')
+        for change in (dict(use_scope='unknown'), dict(use_scope='reference'),
+                       dict(use_scope='dependency'), dict(use_scope='licensed', terms_uri=''),
+                       dict(author=''), dict(source_uri=''), dict(permission_record=''),
+                       dict(permitted_uses='*'), dict(permitted_uses='modify;invalid')):
+            self.write_ledger({**valid, **change})
+            with self.subTest(change=change), patch('audit_evidence.lookup_file') as lookup:
+                self.assertTrue(audit(self.ledger, assets=[self.assets], use='modify')['blocked'])
+                lookup.assert_not_called()
+        self.assets.write_text('asset_id,evidence_ids,material_ids\nM1,A,\nM2,A,U\n', encoding='utf-8')
+        blocked = audit(self.ledger, assets=[self.assets], use='author')['blocked']
+        self.assertIn('M1', blocked[0])
+        self.assertIn('unresolved evidence ID U', blocked[-1])
+
+    def test_effective_windows_and_historical_capture(self):
+        self.write_ledger(dict(id='chart', effective_from='2026-01-01', effective_to='2026-02-01'),
+                          dict(id='photo', capture_date='2014-02-02'))
+        self.assertFalse(audit(self.ledger, as_of='2026-02-01')['blocked'])
+        self.assertEqual(len(audit(self.ledger, as_of='2026-02-02')['blocked']), 1)
+        photo = audit(self.ledger, as_of='2026-02-02', find='photo')
+        self.assertFalse(photo['blocked'])
+        self.assertEqual(photo['windows_checked'], 0)
+        self.assertTrue(any('currency unconfirmed' in issue for issue in photo['review']))
+        self.write_ledger(dict(id='chart', effective_from='2026-01-01'))
+        self.assertIn('incomplete', audit(self.ledger, as_of='2026-01-02')['blocked'][0])
+        for day in ('2026-02-30', '20260102'):
+            with self.assertRaises(ValueError):
+                audit(self.ledger, as_of=day)
+
+    def test_reference_cache_requires_permission(self):
+        self.write_ledger(dict(id='A', use_scope='reference', local_file='photo.jpg'))
+        with patch('audit_evidence.lookup_file') as lookup:
+            result = audit(self.ledger, find='photo')
+            lookup.assert_not_called()
+        self.assertIn('permission to cache', result['blocked'][0])
+        self.assertEqual(result['matches'][0]['file_state'], 'quarantined')
+
+    def test_full_cache_check(self):
+        self.write_ledger(dict(id='A', local_file='missing.bin', sha256='0'*64))
+        with self.assertRaisesRegex(ValueError, 'file not found'):
+            audit(self.ledger)
+        self.write_ledger(dict(id='A', local_file='../elsewhere', sha256='0'*64))
+        with patch.object(Path, 'lstat', side_effect=AssertionError('unexpected cache access')):
+            self.assertEqual(audit(self.ledger, find='sample')['matches'][0]['file_state'], 'unsafe')
 
     def test_find_empty_and_invalid_queries(self):
         self.assertEqual(audit(self.ledger, find='not present')['matches'], [])

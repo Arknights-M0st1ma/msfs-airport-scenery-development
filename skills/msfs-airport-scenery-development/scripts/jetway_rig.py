@@ -9,8 +9,10 @@ import struct
 import uuid
 import xml.etree.ElementTree as ET
 
-from audit_uv import Unmeasured, entry, require
+from audit_uv import Unmeasured, entry
 from jetway_mesh import load_model, vertices
+
+from _inputs import read_json, require
 
 
 def rotation(degrees, axis=1):
@@ -292,8 +294,8 @@ def samples(doc, buffers, idx, size, count):
     return [struct.unpack_from("<" + "f"*size, raw, start + offset + i*stride) for i in range(count)]
 
 
-def check_lod(path, nodes, curves):
-    doc, buffers, parent, named = load_model(path)
+def check_lod(source, nodes, curves):
+    doc, buffers, parent, named = source
     expected = {i: node["name"] for node in nodes for i in node.get("children", [])}
     for i, spec in enumerate(nodes):
         name = spec["name"]
@@ -326,10 +328,9 @@ def check_lod(path, nodes, curves):
     require(not expected, f"Missing channels {list(expected)}")
 
 
-def pad_replay(path, rig, fleet):
+def pad_replay(source, height, curves, controls, fleet):
     """Use after exact channel checks. Sample the three pad meshes in Cabin Y/Z."""
-    doc, buffers, _, named = load_model(path)
-    _, curves, controls = blueprint(rig)
+    doc, buffers, _, named = source
     pads = []
     for name in ("Left_Deployment", "Right_Deployment", "Top_Vertical"):
         node = doc["nodes"][named[name]]
@@ -347,7 +348,6 @@ def pad_replay(path, rig, fleet):
     deploy = controls["Left_Deployment"][1]["DEGREE_PER_SECOND"]
     top = 2 * controls["Top_Horizontal"][1]["PERCENT_PER_SECOND"]
     rates = (bend, deploy, bend, deploy, top, top)
-    height = rig["hood_m"][1]
 
     def key(name, t, channel=0):
         # Same-axis quaternion slerp is linear in crank angle.
@@ -427,9 +427,11 @@ def check(rig, directory, fleet=None):
     for lod in ("00", "01"):
         path = model / (rig["title"] + "_LOD" + lod + ".gltf")
         try:
-            check_lod(path, nodes, curves)
+            source = load_model(path)
+            check_lod(source, nodes, curves)
             if fleet is not None:
-                replay[lod] = pad_replay(path, rig, fleet)
+                replay[lod] = pad_replay(source, rig["hood_m"][1], curves, controls, fleet)
+            del source
         except (KeyError, ValueError, Unmeasured) as exc:
             raise ValueError(f"{path.name}: {exc}") from exc
     result = dict(scope="Offline controls. Actual fuselage contact, passage and service behavior unchecked.",
@@ -452,8 +454,8 @@ if __name__ == "__main__":
     if args.hood_fleet and not args.check:
         parser.error("--hood-fleet requires --check")
     try:
-        rig = json.loads(args.design.read_text(encoding="utf-8-sig"))["rig"]
-        fleet = json.loads(args.hood_fleet.read_bytes()) if args.hood_fleet else None
+        rig = read_json(args.design)["rig"]
+        fleet = read_json(args.hood_fleet) if args.hood_fleet else None
         report = generate(rig, args.out) if args.out else check(rig, args.check, fleet)
         print(json.dumps(report))
         if report.get("review") or report.get("unresolved"):

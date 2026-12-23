@@ -5,6 +5,8 @@ import json
 import math
 from pathlib import Path
 
+from _inputs import read_json
+
 
 def number(value):
     if type(value) not in (int, float) or not math.isfinite(value):
@@ -120,7 +122,7 @@ def main():
     cli.add_argument('--summary', action='store_true', help='Keep group statistics and the five largest errors over tolerance')
     args = cli.parse_args()
     try:
-        result = check(json.loads(args.input.read_text(encoding='utf-8-sig')))
+        result = check(read_json(args.input))
         if args.summary:
             points = result.pop('points')
             failed = (p for p in points if not p['passed'])

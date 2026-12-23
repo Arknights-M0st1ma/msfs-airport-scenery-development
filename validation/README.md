@@ -44,10 +44,17 @@ Use synthetic data in fresh directories. No SDK, network, flight or release is n
 |---|---|
 | New daytime grass strip | Start in `new`. Index available survey evidence. Calibrate three independent controls, then check an off-axis edge. Skip jetways and GSX. A paint edit retains eligible survey results. Mirroring one edge must fail the axis check and reopen its dependent flight case. Restore and rerun the failed case. |
 | Existing water aerodrome, first local project | Start in `enhance`. Use one permitted reference for two qualitative claims. Leave the water runway and services untouched. For a dock repaint check the material first. Use a matched view only for unresolved appearance questions. Avoid requiring an invented identifier, metric placement, a night search or a local taxi graph. |
-| Mixed apron batch | Check a fleet, signs and poles statically. For an unresolved clearance issue inspect one group view. Queue one new terminal view, reuse the unchanged tower frame and avoid duplicate jobs across workers. Repeating a full audit alone should schedule no new renders. |
+| Mixed apron batch | Check vehicles, signs and poles statically. For an unresolved visual issue use one group view. Queue a terminal view only for a distinct remaining question. Reuse the unchanged tower frame. Repeating a full audit alone should schedule no new renders. |
 | Jetway transfer | Run the synthetic design and generate a rig in a fresh directory. Reparent its carriage in one LOD or narrow the sleeve pocket. Require rejection even if one final door position still fits. A bare rig must fail the art check. |
 
 Keep the visual and simulator cases untested during these trials. Inspect `triage.py --full` for complete coverage of declared cases. It cannot infer missing checks.
+
+### Cross-region review
+
+Two fictional planning trials exercised the CLI paths below. All names, measurements and permissions were synthetic. Neither trial validates national rules or operational behavior.
+
+- **Seasonal Norwegian strip.** Three high-latitude controls passed. The axis check caught a 15.27 m discrepancy against a 1 m tolerance. An expired chart and uncleared freeware failed. A capture-only note required currency review. Hold geometry for dated operator evidence while retaining original concept work.
+- **Brazilian hub pier.** An independent grid plan caught a missing row. Strict network checks rejected a bridge on an ineligible stand. An edited GSX heading failed and reopened the profile and dependent service case. Grade and stand proofs remained reusable. A runtime grant failed source transfer, display media failed as material, and a repack with a fresh digest failed without its required notice.
 
 ## Package a tested commit
 

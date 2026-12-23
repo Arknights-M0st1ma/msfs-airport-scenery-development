@@ -5,6 +5,7 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 from jetway_mesh import load_model, measure
@@ -115,7 +116,9 @@ class TestJetwayRig(unittest.TestCase):
             path.write_text(json.dumps(self.doc), encoding="utf-8")
         good = dict(id="good", source="addon", hood_inputs=[70,16,80,3,-2,33])
         fleet = dict(aircraft=[good])
-        report = check(self.rig, self.root, fleet)
+        with patch("jetway_rig.load_model", wraps=load_model) as read:
+            report = check(self.rig, self.root, fleet)
+            self.assertEqual(read.call_count, 2)
         self.assertFalse(report["review"])
         self.assertGreater(report["pads"]["00"][0]["vertical_overlap_m"], 0)
         fleet["aircraft"].extend([dict(good, id=str(i), hood_inputs=goal)

@@ -9,6 +9,8 @@ from pathlib import Path
 from jetway_mesh import numbers as vector
 from jetway_rig import validate as validate_rig
 
+from _inputs import read_json
+
 
 def turn(angle):
     return (angle + 180) % 360 - 180
@@ -256,8 +258,8 @@ if __name__ == '__main__':
     cli.add_argument('--summary', action='store_true')
     args = cli.parse_args()
     try:
-        design = json.loads(args.design.read_bytes())
-        fleet = json.loads(args.fleet.read_bytes()) if args.fleet else design
+        design = read_json(args.design)
+        fleet = read_json(args.fleet) if args.fleet else design
         result = screen(design, fleet, args.gsx, args.summary)
         print(json.dumps(result, allow_nan=False, indent=None if args.summary else 2))
     except (OSError, ValueError, TypeError, KeyError, OverflowError, AttributeError) as error:

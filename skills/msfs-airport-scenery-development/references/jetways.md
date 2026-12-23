@@ -1,6 +1,6 @@
 # Native jetway production
 
-Use [stand records and bindings](operations.md#jetway-integration), [offline commands](tools.md#jetway-tools) and [mandatory acceptance](verification.md#jetway-acceptance). Work on one installation per distinct interface before batching. Keep an unchanged stand as a control.
+Start with [stand bindings](operations.md#jetway-integration). Prove one installation per distinct interface before batching. Retain an unchanged control. Use [tools](#tools) and [mandatory acceptance](#acceptance).
 
 ## Stand coverage
 
@@ -36,7 +36,37 @@ Attach rigid meshes directly at named mounts. In local Z the outer Tunnel spans 
 1. Use stand-local [right, forward] metres relative to parking, true headings and ground slopes [rise/right, rise/forward]. Measure pivot and nose bar independently. Vary parking and yaw around [spawn and rotated nosewheel alignment](operations.md#stand-and-route-geometry). Include pitch, load, strut and survey uncertainty in sill bounds. Resolve multiple bars by their documented applicability.
 2. For level approach use `head = door + outward unit normal × (contact arm + gap)`. Sleeve length is the 3D pivot-to-head distance. Derive bank from rise over run and swivel from the residual door angle. Pre-contact can require **more compression** than docking. Keep explicit linear and angular reserves through both legs. Check auxiliary pitch and real ground variation separately.
 3. At sleeve X = L, check intersection of [0, outer] with [L − inner, L]. Preserve minimum engagement at full extension and head clearance at compression. A short bridge may need unequal tubes and a narrowed inner return inside a measured rotunda pocket. Verify trim and rails clear the mouth throughout. Uniform scaling or wider XML limits cannot create physical clearance.
-4. Compare each LOD against the same controls. Refine sampling near limits. Sweep full width, wheels, stair feet and pads against final terrain, parked hull, neighboring bridges, fixed structures and staged GSX equipment. Use the actual moving parents and rate limits for uncertain paths. [Diagnose service faults](operations.md#add-on-aircraft-door-compatibility) independently.
+4. Compare each LOD against the same controls. Refine sampling near limits. Sweep full width, wheels, stair feet and pads against final terrain, parked hull, neighboring bridges, fixed structures and staged GSX equipment. Use the actual moving parents and rate limits for uncertain paths.
+
+## Tools
+
+Run from the skill root with Python 3.9+. Copy the design to the project. The example sets `rig.title` to `Bridge` for filenames and GUIDs. Use new paths. Keep fleet data private.
+
+```sh
+python -B scripts/jetway_fleet.py --addon ../flyable --default ../stock --ai ../traffic > ../fleet.json
+python -B scripts/jetway_reach.py ../design.json ../fleet.json --summary
+python -B scripts/jetway_rig.py ../design.json --out ../Bridge
+python -B scripts/jetway_rig.py ../design.json --check ../Bridge
+python -B scripts/jetway_mesh.py ../design.json ../Bridge/model/Bridge_LOD00.gltf ../Bridge/model/Bridge_LOD01.gltf
+python -B scripts/jetway_rig.py ../design.json --check ../Bridge --hood-fleet ../fleet.json
+```
+
+1. **Index.** Supply disjoint [authorized](survey.md#rights-before-use) aircraft roots only. Add `--gsx` to fleet and reach only when cleared to read adjacent aircraft `gsx.cfg` files for separate gear and exit sensitivity. Check live precedence independently. The scanner reads nested [flight_model.cfg](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/cfg-files/flight_model.cfg/), index-zero gear and forward left passenger exit, adding datum in feet before conversion. Success needs only one candidate. Review unresolved variants. `--reuse ../fleet.json` trusts path, size and timestamp. Redirect elsewhere. Omit for fresh hashes.
+2. **Reach.** External fleet replaces examples. For hand records use unique IDs, origin-relative right/forward/up, static-height-inclusive sill and signed port yaw near −90°. Label addon, default, ai, reference or envelope. Preserve unknowns. Set stress ranges, decreasing gaps to zero, Hz, reserves, `test_normals` and half-width `sweep_radius_m` including appendages. Inspect `by_source`, exclusions and `boundaries`. Joint margins cover approach and contact. Lift and obstacle discs use sampled ramps, planar axle lock and mirrored return. Read full failures. Failed targets skip replay. Timing and hull clearance need separate checks.
+3. **Assembly.** Generate then check parents, TRS, controls, curves and graph. Add art before mesh and hood checks. Measure Sill, Contact, Rolling, Tunnel, Extend and optional SleeveDetail3 in all rigid external-float LODs against `tolerance_m` and `mouth_m` [clear half-width, bottom Y, top Y]. Inspect packed assets separately. Assign `SealFoam` to Deployment pads and Top_Vertical. With verified tracks the hood check samples 30 Hz projected travel and vertical overlap. Flag missing, clipped or stationary inputs. Register the SimObject group.
+
+## Fault isolation
+
+- **Missing or folded.** Compare [bindings](operations.md#jetway-integration) with a known native container. Check duplicated drums, reversed fixed spans, grade anchors and parked axes across LODs.
+- **Torn or twisted.** Rebuild world transforms at bind and intermediate poses. Compare indices, inverse binds and baked curves. A skin under a moving parent can receive motion twice. Use one rigid parent per part, bake art scale and remeasure the sill.
+- **Wrong door.** Compare native main exit, visible sill, [jetway endpoint](https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/structures-and-enumerations/simconnect_jetway_data/) and GSX preference in one frame. Log pose before call, at lock and after guidance. Compare residuals with exit spacing, displacement, contact arm and approach limits. Cross-check the variant at a stock gate and a control aircraft here. Use supported vendor corrections.
+- **Stairs or stalled passengers.** Isolate native then GSX at identical pose. Check active stop and aircraft overrides, preferred door, actual endpoint, `hasjetway`, bus and stairs. A distant endpoint can trigger fallback. If aligned inspect attach/detach references, moving lanes and competing calls. Log the first failed stage. Preserve detection limits.
+
+## Acceptance
+
+1. Per stand require the complete eligible roster, positive margins through docking and return, physical clearance, seal replay, matching LODs and package bindings. Separate default and add-on geometry, AI proxies, envelopes, references and profile sensitivity. Missing exits, skipped paths or unknown collisions leave claims open.
+2. Sample flyable variants covering distinct installations, compression, reach, low and high sill, limiting angles and clearances. Log build, gate, version, load, stop, weather and command. Label any substitutions.
+3. Across spawn and taxi-in observe native approach, door, seal, hold, level floor, wheels, release, full stow, reconnect, reload, LODs and neighbors. For GSX claims require separate observed boarding, deboarding, withdrawal and push clearance. Reuse [unchanged evidence](verification.md#select-checks). Recheck each new placement, grade, dimensions and fleet.
 
 ## Field evidence
 

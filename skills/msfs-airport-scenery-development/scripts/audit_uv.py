@@ -10,14 +10,11 @@ import struct
 from pathlib import Path
 from urllib.parse import unquote
 
+from _inputs import read_json, require
+
 
 class Unmeasured(Exception):
     """This source uses a representation this check does not decode."""
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
 
 
 def entry(items, index):
@@ -101,6 +98,8 @@ def measure(doc, primitive, buffers):
         raise Unmeasured('not TRIANGLES')
     if 'KHR_draco_mesh_compression' in primitive.get('extensions', {}):
         raise Unmeasured('Draco')
+    if isinstance(primitive.get('extras'), dict) and 'ASOBO_primitive' in primitive['extras']:
+        raise Unmeasured('Packed primitive offsets require a package reader')
     if 'material' not in primitive:
         return dict(status='no_material')
     material = entry(doc['materials'], primitive['material'])
@@ -142,7 +141,7 @@ def measure(doc, primitive, buffers):
 def inspect_file(path, root):
     if path.suffix.lower() == '.glb':
         return [dict(status='skipped', reason='GLB')]
-    doc = json.loads(path.read_text(encoding='utf-8-sig'))
+    doc = read_json(path)
     require(doc['asset']['version'] == '2.0', 'Expected glTF 2.0')
     buffers = []
     for buf in doc.get('buffers', []):

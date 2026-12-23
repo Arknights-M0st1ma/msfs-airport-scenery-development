@@ -4,6 +4,8 @@ An [Agent Skill](https://agentskills.io/specification) for building, enhancing a
 
 [Entry point](skills/msfs-airport-scenery-development/SKILL.md) · [Workflow](skills/msfs-airport-scenery-development/references/workflow.md) · [Diagnostics](skills/msfs-airport-scenery-development/references/troubleshooting.md) · [Offline tools](skills/msfs-airport-scenery-development/references/tools.md) · [Validation](validation/README.md)
 
+Check [rights before access](skills/msfs-airport-scenery-development/references/survey.md#rights-before-use). Create original work from permitted real-world evidence. Other authors' scenery, compiled content, art, profiles and code require explicit authorization for each action. Public showcases may inform quality only.
+
 ## Install one copy
 
 **Current source.** Copy the entire [skill directory](skills/msfs-airport-scenery-development) from one tested commit. Keep the directory name. For Codex, use `.agents/skills/msfs-airport-scenery-development/` inside the target repository, or `$HOME/.agents/skills/msfs-airport-scenery-development/` for one user. Other clients may use different discovery roots. The repository's own `skills/` folder is a distribution source. Copy only its named child, including scripts, assets, references and optional Codex metadata.
@@ -41,6 +43,8 @@ Use `$msfs-airport-scenery-development` explicitly in Codex for narrowly phrased
 - [scripts](skills/msfs-airport-scenery-development/scripts) provide offline Python 3.9+ standard-library checks and synthetic regressions. Run them with explicit workspace paths.
 - [assets](skills/msfs-airport-scenery-development/assets) supply project parameters, evidence, ownership, acceptance, regression and release templates.
 - [validation](validation) contains repository checks and installation guidance outside the installable skill.
+
+Keep the scripts together. When upgrading project records, append `material_ids` to the asset register and `permitted_uses` to the evidence ledger. Reconcile actual inputs and grants before filling them. Never infer rights from old evidence links. Recheck dependent measurements made with the former linear coordinate approximation.
 
 From the repository root, initialize a fresh planning directory with the following command. Existing projects can reuse the field definitions directly.
 

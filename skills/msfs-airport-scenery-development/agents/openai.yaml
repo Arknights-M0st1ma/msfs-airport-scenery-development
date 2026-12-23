@@ -1,7 +1,7 @@
 interface:
   display_name: "MSFS 2024 Airport Scenery"
-  short_description: "Build and debug MSFS 2024 airports and GSX profiles"
-  default_prompt: "Use $msfs-airport-scenery-development to inspect the active airport project, address the reported issue, and identify the simulator checks still needed."
+  short_description: "Plan, build and verify MSFS 2024 airport scenery"
+  default_prompt: "Use $msfs-airport-scenery-development to assess the airport brief and permitted inputs, implement the requested scope and report verified results and remaining risks."
 
 policy:
   allow_implicit_invocation: true

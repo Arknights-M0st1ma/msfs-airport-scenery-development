@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from check_axis import check
+from geo_check import check as local
 
 
 def fixture():
@@ -20,6 +21,24 @@ def fixture():
 
 
 class TestAxis(unittest.TestCase):
+    def test_origin_plane_and_chord_limit(self):
+        # Same parallel across the dateline. Meridian convergence matters at this scale.
+        site = dict(origin=[70, 179.94], axis_true_deg=90, points=[
+            dict(id='east', lat_lon=[70, -179.92], expected_m=[5346.11046, -6.13761], tolerance_m=.001)])
+        self.assertTrue(local(site)['points'][0]['passed'])
+        site['points'][0]['lat_lon'] = [-70, -.06]
+        with self.assertRaisesRegex(ValueError, 'Outside'):
+            local(site)
+
+    def test_invalid_control_types(self):
+        point = dict(id='p', lat_lon=[0, 0], expected_m=[0, 0], tolerance_m=.1)
+        site = dict(origin=[0, 0], axis_true_deg=90, points=[point])
+        for patch in (dict(axis_true_deg=False), dict(origin='00'), dict(points=[point, point]),
+                      dict(points=[dict(point, id=' ')]), dict(points=[dict(point, tolerance_m=True)]),
+                      dict(points=[dict(point, lat_lon=[False, 0])]), dict(points=[dict(point, expected_m='00')])):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                local({**site, **patch})
+
     def test_signed_coordinates(self):
         out = check(fixture())
         self.assertTrue(out['passed'])

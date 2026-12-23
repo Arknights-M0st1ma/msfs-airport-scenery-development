@@ -101,6 +101,14 @@ class SourceUV(unittest.TestCase):
         self.assertEqual(r['summary']['skipped'], 2)
         self.assertTrue(audit(self.root, max_ratio=.2)['failed'])
 
+    def test_packed_offsets_require_a_package_reader(self):
+        self.primitive['extras'] = {'ASOBO_primitive': dict(BaseVertexIndex=3)}
+        self.save()
+        report = audit(self.file, max_ratio=1)
+        self.assertTrue(report['failed'])
+        self.assertEqual(report['summary']['skipped'], 1)
+        self.assertEqual(report['summary']['measured'], 0)
+
     def test_overflow_rejected(self):
         self.doc['bufferViews'][0]['byteLength'] -= 1
         self.save()
