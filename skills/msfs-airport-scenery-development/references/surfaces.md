@@ -2,7 +2,7 @@
 
 ## Design one pavement sample
 
-1. Pick a [stand](models.md#representative-stand) or movement area. Compare clear and equipped views. Check construction phases from above, joints and tracks from the cockpit, aggregate, pores, normals and paint edges up close.
+1. Pick a [stand](models.md#representative-stand) or movement area. Use existing imagery or simulator captures relevant to the question. Check construction phases from above, joints and tracks from the cockpit, aggregate, normals and paint edges up close.
 2. Derive wear from wheel paths. Main wheels cut inside nosewheel turns. Trace trailers and bridge wheels separately. Place stains at service points and wear at stops. Follow drainage, traffic and repairs. Avoid blanket darkening and baked old paint.
 3. Cut out or blend replacements. Match color, joints, normal and roughness distributions and UV phase. Derive repeats from both physical spans independent of resolution. Leave mip gutters.
 4. Assign surfaces, projections, paint, text and paths separately. Verify [SDK behavior](sources.md). For terrain-baked projections check base and detail slots, LOD, rain and packed channels (typically G roughness only, ignoring metallic and AO). For `ASOBO_material_detail_map` check declaration, `detailColorTexture`, `detailNormalTexture`, `detailMetalRoughAOTexture` and scalar `UVScale`.
@@ -16,7 +16,7 @@ Per junction log crop ID, resolution, date, cockpit direction, effective chart, 
 - Distinguish pavement edge, stripe center, paint extent, shoulder and light row. Record breaks on both sides, including restricted connectors. Fit arc endpoints to imagery and branches to main-curve tangents. Log residuals. Keep functional paths continuous under number gaps.
 - Sample final polygons across entry start, middle and end, more densely on bends. Check slivers, surviving width, twin stripe spacing and intersections. Compare paths, paint, lights and clearance at common stations. For visible seams check shared projection origin, rotation and boundary vertices.
 - Check each hold from entry and exit for designator count and order, solid and dashed sides, text, signs, lights, nodes and seasonal legibility.
-- Estimate `stripe texels = width (m) × local texels/m ÷ 2^mip_level`. Test oblique views after projection and rebaking. Isolate base and paint color, normals and roughness. Preserve unique numbers, edges and repairs when deduplicating.
+- Estimate `stripe texels = width (m) × local texels/m ÷ 2^mip_level`. Check oblique legibility after projection and rebaking using the [preview rules](models.md#blender-previews). Isolate base and paint color, normals and roughness. Preserve unique numbers, edges and repairs when deduplicating.
 
 ## Exclusion tests
 

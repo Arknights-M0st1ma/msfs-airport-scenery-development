@@ -7,6 +7,7 @@ description: "Build, enhance or debug MSFS 2024 airport scenery, SDK packages an
 
 - Confirm scope, restrictions and active variant. Resume from project state and changed inputs. Protect accepted work. Use only authorized assets.
 - Reuse local evidence and tools. Execute reversible work independently, parallelize disjoint tasks and ask only for unresolved material decisions, missing essentials, rights or required access.
+- Check assets statically first. Reserve [Blender previews](references/models.md#blender-previews) for key subjects and unresolved visual defects. Serialize renders.
 - Read only relevant sections. Resolve paths here, write outputs to the project. Prefer `--find` for evidence and `--summary` for large checks. Inspect unresolved details before acceptance.
 
 [Plan or resume](references/workflow.md) |

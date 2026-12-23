@@ -8,7 +8,7 @@ Start with the requested output and last accepted variant. For existing work, re
 
 ## Acceptance gates
 
-Choose gates by deliverable, not folder age. A visual mock-up may use relative placement. Require calibrated controls before claiming geographic accuracy or changing operational geometry. Parallelize independent evidence, asset families and read-only checks. Share one frozen coordinate frame. Serialize shared XML, atlas, package and installation writes. Use [gate records](../assets/gates.csv) or equivalent. Mark absent features inapplicable with a reason. A failed or untested check cannot support acceptance.
+Choose gates by deliverable. A visual mock-up may use relative placement. Require calibrated controls before claiming geographic accuracy or changing operational geometry. Parallelize independent research, modeling and static checks. Share one frozen coordinate frame and one [Blender preview queue](models.md#blender-previews) across workers. Serialize shared XML, atlas, package and installation writes. Use [gate records](../assets/gates.csv) or equivalent. Mark absent features inapplicable with a reason. A failed or untested check cannot support acceptance.
 
 | Gate | Input and action | Stop when |
 |---|---|---|

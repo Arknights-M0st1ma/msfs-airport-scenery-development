@@ -86,6 +86,8 @@ For Flightsim.to, place instructions on the listing. `--page-only` flags TXT at 
 
 ## Test selection
 
+A `view` case requests visual evidence. Even with `--full`, apply the [preview rules](models.md#blender-previews) before rendering. Group related props in one case and track their shared inputs.
+
 For frequent rebuilds, map existing records to the optional `checks` object of `project.json`. Omit this step for a one-off check. Example entries use project-relative files.
 
 ```json

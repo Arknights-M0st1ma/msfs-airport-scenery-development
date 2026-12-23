@@ -6,7 +6,7 @@ Use the highest applicable tier. Start with the cheapest check that can expose t
 
 | Tier | Trigger | Required scope |
 |---|---|---|
-| Local | One isolated asset, field or document | Diff the allowed change, run its static check and one unaffected control. Inspect one matched view only for visible changes. |
+| Local | One isolated asset, field or document | Diff the allowed change, run its static check and one unaffected control. Escalate unresolved visual questions only. |
 | Linked | Shared asset, interface or operational change | Trace consumers transitively. Repeat affected checks, boundary controls and relevant simulator actions. |
 | Full | Critical system, uncertain widespread impact or release | Cover all applicable gates and acceptance routes on the candidate. Recheck final packaging for distribution. Exclude only documented absences. |
 
@@ -23,8 +23,8 @@ For repeatable projects [triage](tools.md#test-selection) suggests reusable evid
 ## Offline and build
 
 1. Freeze the active variant, tool versions, seed and input hashes. Reuse generators and dependencies. Batch changed models, LODs and maps, then descriptors, stable GUIDs, placements and airport XML. Regenerate in isolation.
-2. Run relevant [checks](tools.md) and the matching [glTF validator](sources.md). Compare exported meshes with source and preview. Verify expected counts and inspect only flagged items in detail.
-3. For visual evidence fix camera, FOV, exposure, weather and seed. Reuse one renderer, release resources and label offline approximations. Add a view only if it resolves another question.
+2. Run relevant [checks](tools.md) and the matching [glTF validator](sources.md). Compare exported meshes with source. Verify expected counts and inspect only flagged items in detail.
+3. Apply the [Blender preview rules](models.md#blender-previews) before queuing images. Label offline approximations. Keep unresolved visual or runtime checks pending.
 4. Inspect build wrappers. Package Tool can launch the simulator. When authorized, target one Project XML with isolated output and temporary paths. Record command, versions, timestamps and logs. Check exit code **and** same-run report, validator, warnings, manifest, layout, groups and textures. Where supported, sample compiled geometry and references from owned output.
 5. For installation close the simulator, back up the active package and profiles and verify one resolved installation, no stale BGLs or links and a rollback path. If unavailable, hand off reproducible inputs.
 

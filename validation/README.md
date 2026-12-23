@@ -42,7 +42,8 @@ Use synthetic data in fresh directories. No SDK, network, flight or release is n
 | Scenario | Selection and expected result |
 |---|---|
 | New daytime grass strip | Start in `new`. Index available survey evidence. Calibrate three independent controls, then check an off-axis edge. Skip jetways and GSX. A paint edit retains eligible survey results. Mirroring one edge must fail the axis check and reopen its dependent flight case. Restore and rerun the failed case. |
-| Existing water aerodrome, first local project | Start in `enhance`. Use one permitted reference for two qualitative claims. Leave the water runway and services untouched. A private dock repaint needs the material check and a matched view. Preserve unrelated evidence. Avoid requiring an invented identifier, metric placement, a night search or a local taxi graph. |
+| Existing water aerodrome, first local project | Start in `enhance`. Use one permitted reference for two qualitative claims. Leave the water runway and services untouched. For a dock repaint check the material first. Use a matched view only for unresolved appearance questions. Avoid requiring an invented identifier, metric placement, a night search or a local taxi graph. |
+| Mixed apron batch | Check a fleet, signs and poles statically. For an unresolved clearance issue inspect one group view. Queue one new terminal view, reuse the unchanged tower frame and avoid duplicate jobs across workers. Repeating a full audit alone should schedule no new renders. |
 
 Keep the visual and simulator cases untested during these trials. Inspect `triage.py --full` for complete coverage of declared cases. It cannot infer missing checks.
 
