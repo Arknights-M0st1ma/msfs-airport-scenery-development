@@ -1,38 +1,52 @@
-# v1.0.0 验证记录
+# Validation and packaging
 
-Windows · Python 3.9.13 · 标准库离线自测 **25/25**。查看[逐项结果](results.json)。
+Run from the repository root. Use a fresh output directory for each rehearsal. Keep generated files outside the installable skill.
 
-| 检查对象 | 验证内容 |
-| --- | --- |
-| Skill 入口 | 格式校验、相对文档链接与模板可读性 |
-| 初始化与资料 | 新工程、增强、授权移植，拒绝覆盖，未知许可与依赖条款缺失 |
-| 坐标 | 独立控制点、轴线方位和长度，检测镜像错误 |
-| SDK 输入 | 有效资源组、路网断开、廊桥关联、灯光预设、高程块、贴图及缓冲引用、三角形计数 |
-| 运行包检查 | 模拟编译报告错误、文件大小、重复条目、越界路径、压缩包回读和拒绝覆盖 |
-| Skill 安装包 | 单一顶层目录，23 个文件与源码逐项一致，解压后重复自测 |
+## Format and discovery
 
-## 复跑
+Follow the [Agent Skills specification](https://agentskills.io/specification) and [Codex skill guide](https://developers.openai.com/codex/skills/). Install the official [skills-ref](https://github.com/agentskills/agentskills/tree/main/skills-ref) validator separately for authoring. If available, also run the Codex skill creator's `quick_validate.py` with the skill directory as its argument. These dependencies are separate from the offline airport tools.
 
-从仓库根目录执行。选择一个尚不存在的输出目录。脚本仅在该目录生成测试数据。
+```sh
+skills-ref validate skills/msfs-airport-scenery-development
+skills-ref to-prompt skills/msfs-airport-scenery-development
+```
+
+Verify one matching name, description and path in the prompt. In an isolated repository install the tested directory under `.agents/skills/`. Check the local skill picker or the Codex app server's `skills/list` response. Require the expected enabled path and display name. Exercise explicit invocation and review these routing cases with only the available skill names visible first.
+
+| Request | Expected decision |
+|---|---|
+| Audit PAPI and approach lights drifting off my MSFS 2024 airport runway | Select survey and lighting. Compare independent thresholds and a lateral control. |
+| Verify GSX stands against my MSFS airport XML without moving routes | Select operations and tools. Derive expectations independently and compare protected fields. |
+| A jetway folds at rest in a custom MSFS airport | Select diagnostics and operations. Compare fixed LODs and pivots before changing IK. |
+| Convert an MSFS airport to X-Plane 12 | Choose the target simulator's workflow. |
+| Teach a real missed approach | Skip this skill. |
+| Illustrate an airport at sunset | Choose the image workflow. |
+
+A correct directory listing demonstrates discovery. Selection varies with the model, available skills and prompt. The explicit skill name remains available when implicit selection is ambiguous.
+
+## Reproduce the checks
 
 ```sh
 python -B -S skills/msfs-airport-scenery-development/scripts/selftest.py ../skill-check
+python -B -S validation/check.py --result ../skill-check/tests/results.json
 ```
 
-检查进程返回码为零，并对比 `../skill-check/tests/results.json` 中的 `passed` 和 `cases` 与[基线](results.json)。部分用例故意破坏输入，按预期拦截才计为通过。测试用压缩包的时间信息可能不同，不用其摘要判断回归。
+The [recorded case set](results.json) covers initialization, evidence relationships, axis errors, grid shapes, SDK inputs, route connectivity, jetway keys, UVs, GSX fields and archive changes. Verify zero exit status and compare case identities. A deliberately broken fixture passes only when the expected error is detected. Synthetic ZIP hashes vary with timestamps. The repository check also verifies local Markdown links and fragments, direct resource discovery, template structure, Python syntax and CLI entry points.
 
-## 从提交打包
+The airport utilities use the Python 3.9+ standard library. The recorded run used Python 3.12 on Windows. Syntax checks do not establish runtime compatibility on all platforms. No simulator, SDK compiler, AI traffic, GSX runtime or publishing service is required for these checks. Never install the synthetic airport fixtures.
 
-在仓库根目录的 PowerShell 中执行。使用干净、已测试的提交，选择未占用的输出名。用生成的文件在空目录解压，将上方命令中的脚本路径改为解压后的实际路径，再跑一次。
+## Package a tested commit
+
+Use PowerShell from a clean checkout. Keep both output files outside the repository.
 
 ```powershell
 $name = 'msfs-airport-scenery-development'
-$zip = "$name.zip"
+$zip = "../$name.zip"
 if ((Test-Path $zip) -or (Test-Path "$zip.sha256")) { throw 'Output exists' }
 git -c core.autocrlf=false archive --format=zip --prefix="$name/" --output="$zip" "HEAD:skills/$name"
 if ($LASTEXITCODE -ne 0) { throw 'Archive failed' }
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  $zip" | Set-Content -Encoding ascii "$zip.sha256"
+"$hash  $name.zip" | Set-Content -Encoding ascii "$zip.sha256"
 ```
 
-验证只使用合成数据。未调用真实 SDK 编译器、模拟器、AI 交通或 GSX，未评估视觉质量或执行地景投稿。测试数据不能作为可安装地景。
+Compare archived paths and bytes with the selected Git tree. Extract into an empty test location. Repeat both validators, discovery and the self-test using the extracted scripts and a new output path. Pass the extracted skill directory as `--skill` to `validation/check.py` together with the new `--result`. Exclude repository documentation, validator dependencies and private project evidence from the skill ZIP.

@@ -1,44 +1,56 @@
-# 构建、复现与验收
+# Build evidence, simulation and regression
 
-## 证据层级
+Use the sections matching the available environment and authorization. Stop each claim at its highest supported evidence level.
 
-| 层级 | 可以自动检查 | 仍需要的证据 |
+## What each check establishes
+
+| Stage | Inspect or automate | Evidence still needed |
 |---|---|---|
-| 可编辑源 | 参数、依赖、素材台账完整性、坐标残差、导出一致性 | 还原时期与来源可靠性、授权范围和外观判断 |
-| 已导出 | glTF 结构、缓冲长度、贴图、GUID、LOD、XML、机位图、投影归属和资源清单 | 当前 SDK 是否识别扩展与继承引用 |
-| 已编译 | 退出码、当次错误报告、manifest、layout、预期 BGL、纹理和运行文件 | 实际加载后的绘制顺序、导航和照明 |
-| 已安装 | 运行目录、校验和、唯一包目录、插件顺序 | 世界地图、实际机位、航班重载及逐项功能 |
-| 已实测 | 固定条件的截图、坐标和性能记录 | 操作完整性、观感与已知限制。每个场景单列结果。 |
-| 已发布 | 远端标签、附件哈希、页面与可见范围 | 私有测试、投稿待审和公开可下载分别记录 |
+| Editable | Parameters, dependencies, asset records, coordinate residuals and generation differences | Source reliability, epoch, rights and visual judgment |
+| Exported | glTF structure, buffers, textures, GUIDs, LODs, XML, parking graph, projection ownership and inventory | SDK recognition of extensions and inherited references |
+| Compiled | Exit code, same-run error report, manifest, layout, BGLs, textures and runtime files | Loaded draw order, navigation and lighting |
+| Installed | Target, hashes, unique active package and add-on order | World Map entries, actual spawns, reload and interactions |
+| Simulator tested | Matched captures, coordinates and performance records | Per-scenario results, functional coverage and limitations |
+| Published | Remote tag, attachment hashes, page and visibility | Distinguish private preview, pending review and public download |
 
-## 建立可复现的工具链
+## Reproduce the toolchain
 
-先查已有依赖锁和构建脚本。常用组合为 Blender 与对应版本的官方导出器，或自有几何生成器输出 glTF、BIN 与模型 XML。程序化表面可用 NumPy、Pillow，地形重采样和遮罩可用 SciPy、GDAL 或等效 GIS 工具。离屏渲染可用 ModernGL 或已有渲染器。仅在项目已有需要时安装。保留工具版本和随机种子，避免默认修改系统环境。
+- Start with dependency locks and build scripts. Use the matching official Blender exporter or the project's glTF, BIN and XML generator. Existing pipelines may use NumPy and Pillow for surfaces, SciPy or GDAL for terrain and masks, and ModernGL for offscreen views. Add dependencies only when needed. Preserve versions and random seeds. Avoid global environment changes.
+- Generate models, LODs and textures first. Then emit bitmap descriptors, model indexes and stable GUIDs. Write placements and airport XML last. Keep geometry, materials, scene references and operational data separately testable.
+- Log input hashes and output inventory. Regenerate in a fresh directory. Compare missing files, references and unexplained differences against the accepted variant. Source all dimensions, coordinates, light positions, labels and expected counts from local evidence. Binary string matches alone cannot prove runtime behavior.
 
-把模型、纹理、场景引用和运行数据交给不同生成步骤。先产出各 LOD 与贴图，再写位图描述、模型索引与稳定 GUID，最后生成场景摆放和机场 XML。记录输入哈希和产物清单。重新生成到新目录，与受验版比较缺件、资源引用和未解释的变化。每个特有比例、坐标、灯位和标识来自项目配置。不要把历史资产计数或二进制中的固定字符串当成跨机场测试标准。
+## Offline checks
 
-## 无模拟器
+1. Run the applicable [bundled tools](tools.md) on the actual SDK inputs. Use a local [glTF validator](sources.md) for accessors, geometry and animation. Inspect winding, degeneracy, tangents, normals, UVs, per-LOD bounds, image sizes, alpha sorting, atlas bleed and terrain seams. Confirm preview GLBs derive from the delivered meshes. Compare generator inputs, exported scene and package contents.
+2. Reuse the project renderer. Prefer one process, one offscreen context and serial stills. Limit concurrency and release resources. Share browser sessions when used and close only task-owned instances.
+3. Save camera position, direction, field of view, clipping, exposure, time, weather and seed with each frame. Render both versions through the same path and recapture mismatched settings. Select relevant cockpit, passenger window, pushback, pavement junction, both approach, low oblique and detail views. Label offline lighting, stock predictions, approximate wet surfaces and engine-specific material gaps explicitly.
 
-- 对真实交付的 SDK 输入执行 [audit_sdk](tools.md)，另用 Khronos glTF Validator 查几何、访问器与动画。检查绕序、非退化面、切线、法线、UV、每档包围盒、贴图尺寸、透明排序、贴图跨图集、地形拼缝和预览 GLB 是否源自同一网格。原始脚本、输出场景和打包内容交叉比对。
-- 复用项目渲染器。优先单进程、单离屏上下文、串行静帧，限制并发和线程；结束释放资源。使用浏览器时共享会话并仅关闭本任务创建的实例。相机位置、方向、FOV、裁切、曝光、时间、天气、随机种子写入旁车文件，前后参数不同须重拍。
-- 对照镜头至少按实际问题覆盖驾驶舱、左或右窗、推出、道面交界、两端进近、低空斜视与近景。用同一渲染路径重绘两个版本；区别离线灯、原生灯、局部湿润近似及引擎专有材质。离线截图不能冒充实机证据。
+## SDK build and installation
 
-## 游戏电脑
+1. Freeze the variant and one entry point. Record tool paths, SDK Core, simulator build and platform. Inspect wrappers first. Package Tool can launch the simulator. Respect separate permissions for compilation, launching, deployment and flight tests. If unavailable, deliver reproducible inputs or check an existing build read-only.
+2. Use the installed [SDK help](sources.md) or DevMode. Set the intended project XML, isolated output and temporary paths, and rebuild mode as needed. Save command, timestamps, logs and error reports. Verify the wrapper selected the intended layer and variant.
+3. Check the return code **and** same-run errors, warnings, Package Validator, manifest target and version, layout sizes, key groups and textures. Check output names derived from source folders. Where authorized and supported, sample compiled UVs, lamp positions, references and textures in the project's own output. Leave protected third-party internals untouched.
+4. With the simulator closed and installation authorized, back up the existing package and service profiles. Install one candidate through the intended path. Ensure stale BGLs and duplicate links cannot load. Preserve failures and logs. Verify rollback and follow the [release checks](release.md).
 
-1. 冻结当前版本及单一构建入口，记录工具路径、SDK Core、游戏版本和平台。预先查看构建脚本，Package Tool 可能启动模拟器。依授权执行，缺环境时只交付输入。只核验已有产物时用只读检查器。
-2. 用当前 SDK 支持的命令或 DevMode 构建到独立运行目录。用实际安装版本的帮助确认选项，指定项目 XML，按需要设置输出、临时目录和全量重建。保存完整命令、时间、日志和错误报告。多变体项目核对默认脚本实际层级，避免成功构建错误目标。
-3. 不能只看进程返回值。核对同次错误报告与警告、Package Validator、manifest 版本和目标、layout 登记与文件大小、每个关键资产组及预期纹理。记录编译器可能从源文件夹取名的输出。若有权限和适用工具，抽查本工程编译结果中的 UV、灯位、引用与贴图。不要把二进制字符串出现当作运行成功。无权解析的商业包不检查内部。
-4. 退出游戏后经授权安装单个候选版本，备份旧包与服务配置。原版对照先移出同场插件，再依次加入候选、第三方导航和 GSX。每次只改一项。失败保留版本和日志，不混入旧 BGL。完成后检查回退。
+## Simulator and flight checks
 
-## 最小实机路线
+Run only with authorization. In the [test log](../assets/test-runs.csv), record artifact digest, variant, SDK and simulator builds, nav cycle, aircraft, load, time, weather, camera, add-ons, steps, expected outcome and observations. Use pass, fail, untested or not applicable per case. Start with blocking defects. Compare stock alone, then the candidate alone, then add navigation and service packages individually under matched conditions.
 
-在 `tests/test-runs.csv` 逐行保存预期、实际、通过/失败/未测/不适用、截图或日志路径。不存在的设施注明不适用。下列每行都按实际跑道和机位展开。
+| Route | Observe | Preserve for diagnosis |
+|---|---|---|
+| A. World Map to stand | Count starts and stand keys. Check position, heading, cold spawn, wheel marks, doors, boarding side, tower, facade signs and landside. | Map selection, stock and candidate views, actual loaded path |
+| B. Taxi in, dock and push back | Compare taxi-in with direct spawn. Request native docking, check door contact, retract, reconnect and reload. Separately test GSX service vehicles, passengers, both push directions, disconnect and tug return for the intended aircraft. | Rotunda and nose in one view, door, adjacent aircraft, vehicle withdrawal order, final position, heading and logs. Distinguish unavailable service from failed motion. |
+| C. Apron, runway and exit | Traverse each connector both ways. Check surface signs, upright signs, openings, paired lines, holds, guidance and AI. Follow both wheel tracks through acceleration, turns and shoulders. Inspect drains, windsocks and grass transitions. | Station, offset, speed, wheel, view direction and terrain detail. Repeat matched clear and snow views where applicable. |
+| D. Both approaches and departures | Fly day and night from far, middle and near final through threshold crossing. Check PAPI transitions, sectors, flash sequence, gaps, slope and end identity. Where applicable verify ILS identification, capture, localizer and glide indications. Retest with alternate nav sources. | Aircraft, stabilized path, nav cycle, lateral view of housings and optical centers. Check range, glare and leaks in low visibility, rain, fog or snow. |
+| E. Night return | Check centerline, edge, guard lights and illuminated signs for color, direction and omissions. Check apron footprints, glass transmission and facade lettering. | Matched near and far exposures, reverse view and local obstructions |
+| F. LOD, performance and rollback | Inspect transitions, white vehicles, static aircraft and glass from cockpit, window and ground. Fix graphics, cache state and duration. Warm up and compare CPU and GPU frame times, frame-rate lows and VRAM. Reload and disable to check residue. | Range, object detail, weather, platform and baseline versus candidate readings. Capture continuous changes if needed. Texture estimates cannot establish actual residency. |
 
-- [ ] 世界地图搜索、跑道起始点、机位唯一性；每类机位冷舱出生，测航向、前轮、停车标记及机翼净距。
-- [ ] 主楼正反、停车场标线、其他建筑重影、玻璃和室内深度、桥座、GSE、植被及 LOD；同视角晴、阴、逆光、雨后。
-- [ ] 原生接桥、收回和再接，检查另一桥、轮组和舱门。地勤、AI、推出及可选 GSX 分开测。
-- [ ] 每个机坪经所有连接道到等待位，检查引导线、牌面和灯。全长双向滑行，检查掉头、道肩草、跳动、标线重影和刹车区。
-- [ ] 每端昼夜进近及起飞，记录不同距离的灯光、山坡、PAPI、顺闪、障碍物和起落地标高；导航库对照。夜间雨雾再滑回机位。
-- [ ] 重载、缓存、冲突与卸载回退。固定视角和测试时长，对比主线程/GPU 帧时、显存和卡顿。
+## Close a regression
 
-Issue 用“复现 → 所有权和假设 → 单变量试验 → 修复 → 反向检查 → 证据 → 未测项”记录。图像与叙述矛盾时以可定位到构建号和具体步骤的证据划定结论。不得在缺少相应实机条件时宣称功能问题已关闭。
+Use the [regression record](../assets/regression.csv) to link reproduction, control, hypothesis, confirmed evidence, one change, tested version, negative control, adjacent checks and rollback. Record each conclusion independently.
+
+- **Offline defect removed** requires an artifact comparison that detects the old fault and passes on the new one.
+- **Simulator symptom cleared** requires a matched retest of the original action and affected neighbors.
+- **Root cause established** requires evidence isolating the cause from plausible alternatives.
+
+Issue state, a merged change or overall acceptance cannot replace local evidence. If tests remain outstanding, preserve the latest accepted build and specify the next action and conditions.

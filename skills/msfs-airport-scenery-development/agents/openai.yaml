@@ -1,4 +1,7 @@
 interface:
-  display_name: "MSFS 2024 机场地景开发"
-  short_description: "从机场实景核查、建模与路网排障，到 SDK 构建和发布验收"
-  default_prompt: "请用 $msfs-airport-scenery-development 检查当前机场工程，按证据选择实施范围，完成可验证的制作和交付。"
+  display_name: "MSFS 2024 Airport Scenery"
+  short_description: "Build and debug MSFS 2024 airports and GSX profiles"
+  default_prompt: "Use $msfs-airport-scenery-development to inspect the active airport project, address the reported issue, and identify the simulator checks still needed."
+
+policy:
+  allow_implicit_invocation: true

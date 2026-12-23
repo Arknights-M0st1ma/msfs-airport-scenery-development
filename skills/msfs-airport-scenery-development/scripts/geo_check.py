@@ -5,7 +5,41 @@ import math
 from pathlib import Path
 
 
-def check(data):
+def calibration(controls):
+    """Compare a well-spread triangle in measured and expected coordinates."""
+    if len(controls) < 3:
+        raise ValueError('Calibration needs at least three points with expected_m and tolerance_m')
+    ids = [str(t[0]['id']).strip().casefold() for t in controls]
+    if not all(ids) or len(set(ids)) != len(ids) or any(t[0]['id'] is None for t in controls):
+        raise ValueError('Calibration requires distinct, nonempty control IDs')
+    for side in (1, 2):
+        if len({t[side] for t in controls}) != len(controls):
+            raise ValueError('Duplicate control position in measured or expected coordinates')
+
+    # Longest baseline from one anchor, then greatest distance off that line.
+    # The same three IDs must have a defined orientation in BOTH coordinate sets.
+    a = controls[0]
+    b = max(controls, key=lambda t: math.dist(a[1], t[1]))
+
+    def signed_height(t, side):
+        x, y = a[side]
+        u, v = b[side]
+        p, q = t[side]
+        length = math.hypot(u-x, v-y)
+        return ((u-x)/length)*(q-y) - ((v-y)/length)*(p-x)
+
+    c = max(controls, key=lambda t: abs(signed_height(t, 1)))
+    measured, expected = (signed_height(c, side) for side in (1, 2))
+    # Numerical floor for lat/lon subtraction, not a survey accuracy requirement.
+    if not all(math.isfinite(h) and abs(h) > 64 * math.ulp(6378137.0)
+               for h in (measured, expected)):
+        raise ValueError('Collinear controls in measured or expected coordinates')
+    orientation = (measured > 0) == (expected > 0)
+    return dict(triangle=[t[0]['id'] for t in (a, b, c)], orientation_match=orientation,
+                passed=orientation and all(t[0]['passed'] for t in controls))
+
+
+def check(data, calibrate=False):
     def pair(p):
         lat, lon = map(float, p)
         if not (-90 < lat < 90 and -180 <= lon <= 180):
@@ -32,7 +66,7 @@ def check(data):
             raise ValueError('Outside this quick check. Use a projected CRS or geodesic solution.')
         return s*e+c*n, c*e-s*n
 
-    rows = []
+    rows, controls = [], []
     for item in data['points']:
         x,z = local(item['lat_lon'])
         row = dict(id=item['id'], along_m=x, right_m=z)
@@ -43,10 +77,13 @@ def check(data):
             if not math.isfinite(err+tol) or tol < 0:
                 raise ValueError('Invalid expectation or tolerance')
             row.update(error_m=err, passed=err <= tol)
+            controls.append((row, (x, z), (u, v)))
         rows.append(row)
     if not rows:
         raise ValueError('Provide at least one independent point')
     result = {'points':rows, 'tested':sum('passed' in t for t in rows)}
+    if calibrate:
+        result['calibration'] = calibration(controls)
     if 'axis_endpoints' in data:
         a,b = map(local, data['axis_endpoints'])
         dx,dz = b[0]-a[0],b[1]-a[1]
@@ -61,11 +98,14 @@ def check(data):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('input', type=Path)
+    p.add_argument('--calibrate', action='store_true',
+                   help='Require three non-collinear control points with independent expected values')
     args = p.parse_args()
     try:
-        result = check(json.loads(args.input.read_text(encoding='utf-8-sig')))
+        result = check(json.loads(args.input.read_text(encoding='utf-8-sig')), args.calibrate)
     except (OSError, ValueError, TypeError, KeyError) as e:
         p.error(str(e))
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    if any(row.get('passed') is False for row in result['points']):
+    if (any(row.get('passed') is False for row in result['points'])
+            or not result.get('calibration', {}).get('passed', True)):
         raise SystemExit(1)

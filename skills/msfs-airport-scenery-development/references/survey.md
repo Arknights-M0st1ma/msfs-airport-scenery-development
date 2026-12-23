@@ -1,38 +1,78 @@
-# 立项、证据与测量
+# Scope, evidence and survey control
 
-## 选择工程入口
+Use this guide before placing assets, changing a runway or accepting terrain. Keep coordinates and tolerances specific to the project. These checks support simulation scenery only.
 
-| 场景 | 先查 | 实施条件 |
+## Choose the project mode
+
+| Mode | First checks | Decision |
 |---|---|---|
-| 新建 | 原生世界地图、机场列表、机场附近导航及其他同场包 | 证实原版确实没有目标机场。标识、位置及是否可用按来源核对，勿用相邻机场代码试填。 |
-| 增强 | 纯原版同机位截图、机位表、设施读回、既有插件和历史问题 | 给每层选保留、补充、替换或暂缓。外观可以独立于机场定义更新。 |
-| 授权移植 | 可编辑源、许可主体、平台、修改和再分发范围、作者和第三方依赖 | 仅转换已获许可的部分。核对单位、坐标轴、实例、负缩放、材质通道、发光、动画和 GUID。分支保留旧版，逐层比较。缺授权的模型独立原创，勿解包受保护的产品。 |
+| New | Stock World Map, facility list, nearby navigation aids and installed add-ons | Confirm the airport is missing. Verify its identifier, position and status. Never borrow a nearby identifier. |
+| Enhance | Stock views at fixed cameras, stand list, facility readback, add-ons and issue history | Keep, supplement, replace or defer each layer in the [ownership ledger](../assets/ownership.csv). An appearance update can leave airport data intact. |
+| Authorized port | Editable source, rights holder, platforms, modification and redistribution terms, contributors and dependencies | Convert only authorized layers. Check units, axes, instances, negative scale, material channels, emission, animation and GUIDs against a preserved branch. Create independent replacements for unavailable assets. Never extract protected products without permission. |
 
-新项目按 [工具说明](tools.md) 运行 `init_project.py`。`project.json` 写范围、时期、版本、控制点和预算。`evidence/private` 放私有参考，`source` 保持可编辑，`sdk` 只含可复现的 SDK 输入，`builds` 每次独立，`tests` 存证据，`release` 放候选清单。已有工程按功能映射即可。机场范围以机上可见性、进近设施与必要排水边坡为准。施工和节庆单列变体。
+For a new workspace, follow the [initialization instructions](tools.md). Set scope, epoch, baseline, control points and budgets in [project.json](../assets/project.json). Keep private references in `evidence/private`, editable work in `source`, reproducible inputs in `sdk`, isolated runs in `builds`, test records in `tests` and candidate inventories in `release`. Map existing folders by function. Include visible surroundings, approach fixtures and drainage slopes. Isolate construction and seasonal events as variants.
 
-## 实景与设施
+## Establish evidence
 
-- 用历史名称、现名、航空代码、当地语言和英文交叉检索。按驳接端、屋顶、陆空两面、侧墙、设备基座、边界、夜窗拆镜头。优先运营方、施工设计单位、当地政府和测绘机构，再看公开航空照片、开放日与乘客影像。提取航班滑入、推出、转弯、停靠的连续角度。视频记时间范围和可见对象，未观看写待核。保留原页、图页号、作者、许可和原始分辨率。
-- 查主管机构 AIP 的机场数据、灯光与标志、无线电设施、机场图和停机图。记录 AIRAC 生效日、增补和临时通告的有效区间。分别登记拍摄、上传、生效及查阅时间。用工程完工和复航文件界定常态。转载图、旧航图和用户截图可作线索，不能证明当前开放、频率或设备已恢复。遇到登录限制时记录获取路径和局限。
-- `facilities.csv` 每个跑道端和每项设施独立一行，包括标高基准、真/磁航向、长宽、入口内移、可用距离、道肩、回转坪、灯型、间距、方向、设备识别和服务状态。机场标高、两端高程、GNSS 程序与地面天线分别核对。无证据时留空，保留原生功能，不生成假设备。
-- `evidence.csv` 一条证据对应一个可验证主张。未知实长时标定已知跨度，写明透视校正控制点、拟合残差和误差来源。两张冲突照片先看日期、方位、焦段、修缮和临时设施，再标注采用依据。
+1. Search existing material by historic and current names, airport codes, local terms and English equivalents. Fill gaps from operators, designers, local authorities and mapping agencies, then aviation, open-day and passenger imagery. Cover roof, both facades, side walls, bridge interfaces, foundations, boundaries and night windows. For taxi-in, docking, turns and pushback footage, log reviewed time ranges and visible objects. Flag unseen segments.
+2. Check the official AIP, aerodrome and parking charts, visual aids, radio facilities, AIRAC date, supplements and notices. Separate capture, upload, effective and access dates. Check completion and reopening records. Reposts, old charts and screenshots alone cannot establish current operation, frequencies or restoration. Record access limits and retrieval paths. See [sources](sources.md).
+3. Record one testable claim per [evidence row](../assets/evidence.csv) with source page, figure, author, license and original resolution. Derive uncertain dimensions from a known span. Record perspective controls, residuals and error sources. Resolve conflicting photos by date, viewpoint, lens, renovations and temporary features. Explain the choice.
+4. Enter each runway end and facility separately in [facilities.csv](../assets/facilities.csv). Record elevation datum, true or magnetic heading, dimensions, displacement, declared distances, shoulders, turn pads, light systems, spacing, direction, identifiers and service status. Verify field elevation, threshold heights, GNSS procedures and physical antennas separately. Leave unknowns blank and preserve working stock functions.
 
-## 授权与资产隔离
+## Rights by use_scope
 
-| use_scope | 处理 |
+| Value | Action |
 |---|---|
-| reference | 只作观察和允许的非像素量测。不要把照片、视频帧、街景、航图、缩略图或其裁剪写入纹理或公开仓库。 |
-| own | 原创几何和纹理仍要审图案、商标、字体、人物和第三方输入。 |
-| dependency | 在许可范围内引用外部 ID，明确版本、获取地址、是否必需及失效表现。不随包复制依赖文件。 |
-| licensed | 保留权利人、书面授权或适用许可证、允许的改编与再分发、商用限制、归属方式和条款日期。按目标平台再审一遍。 |
-| unknown | 隔离，不随包分发。记录可替换的原创方案。 |
+| `reference` | Observe and make permitted measurements only. Keep photos, video frames, street views, charts, thumbnails and crops out of textures and public repositories. |
+| `own` | Review logos, patterns, fonts, identifiable people and third-party inputs even on original geometry. |
+| `dependency` | Reference permitted external IDs. Record version, source, necessity and failure behavior. Do not bundle dependency files. |
+| `licensed` | Record owner, permission or applicable license, date, derivatives, redistribution, commercial limits and required notices. Recheck against the target platform. |
+| `unknown` | Quarantine the input and identify an original alternative. |
 
-公开下载、非营利、购买产品和提供照片本身均不足以推定再分发权限。单独审查底图缓存、DEM 派生物、字体嵌入、航司标志、联名素材及宣传图。公开包与可编辑源码的授权可能不同。保密材料只在台账放内部引用。
+Public access, purchase, a noncommercial project or receipt of a photo alone establishes no redistribution right. Review imagery caches, elevation derivatives, embedded fonts, liveries, collaborations and marketing art separately. Runtime and source distribution may have different terms. Use internal references for confidential records.
 
-## 平面、高程和拼接
+## Horizontal control
 
-1. 从原始元数据记录影像日期、正射方式、像素大小和定位精度。确认经纬度顺序与角度符号。统一水平 CRS 后用机场附近原点建立米制局部系。真北顺时针轴角 A，局部沿轴 x、向右 z，东向量 E、北向量 N，则 x = E sin A + N cos A，z = E cos A − N sin A。此为可选工程约定，模型坐标轴、放置航向、车辆前轴与渲染矩阵分别标定一次。不要用跑道编号直接推真方位。
-2. 从实际铺装轴端求中心与方向，分别记录物理端、着陆入口与起飞点。入口内移时两入口间距不等于跑道总长。用独立侧向地物、楼前车道和桥座查镜像。留至少一个未参与拟合的检查点。按源误差、目标间隙和工程单位定容差；同一函数往返只能发现部分错误。长距离或严格测量用合适投影和椭球测地线。
-3. 优先国家测绘机构或当地开放数据目录。核对 DTM/DSM、原生格距、覆盖掩膜、测量时期、垂直精度、无数据编码、使用条件及再采样方法。不同精度区分层登记。显示瓦片层级与输出网格间距不能证明原始分辨率；低精度重采样必须保留源标签。
-4. 按数据说明解码，先屏蔽空值，再重投影；处理像元中心、纬向翻转和拼缝。若高度体系兼容，椭球高 h、正高 H 与大地水准面起伏 N 满足 h = H + N。地方水准基准或正常高需配套转换模型。查清 SDK 实体、地形网格和 AGL/MSL 的实际解释，防止重复加改正值。用多个已知点核算符号。
-5. 保留原生地形对照。按高程控制点拟合跑道纵断面，沿滑行路线以距离内插到机坪，平滑坡度变化，保留有效横坡与排水。局部修正平台、边坡和道路，外缘以连续权重过渡到原生表面。共享块边缘采样，空值区优先保留原生。监测最大坡差、台阶和悬空。正射只在授权范围内羽化，去掉过时建筑、临时围挡、飞机影像和重复标线。贴图不会纠正地形。
+- Record imagery epoch, orthorectification, pixel spacing and positional accuracy. Confirm coordinate order and signs. Transform sources to one horizontal CRS and establish a local metric frame.
+- For true bearing `A` clockwise from north, east `E` and north `N`, one convention gives along-track `x = E sin A + N cos A` and rightward `z = E cos A - N sin A`. Calibrate model axes, placement headings, vehicle forward axes and rendering matrices separately. Runway numbers do not define true bearing.
+- Derive the axis from same-epoch landing thresholds. Locate physical ends, displacements and starts independently. Threshold separation can differ from runway length. The airport reference point can lie off axis.
+- Reserve at least three independent non-collinear controls across the site, including a known side feature such as a curb or bridge base. Set tolerances from source accuracy, clearance and units. A round trip through the same conversion cannot prove orientation. Use a suitable projection and ellipsoidal geodesics for long or precise baselines.
+
+## Axis residuals
+
+Before handing off to lighting and routing, overlay chart thresholds, orthophoto edges, stock definitions or aliases, exported meshes, taxi connections and light designs in the same frame. Sample both thresholds, midfield and both extensions. Record source versions. Read back transformed vertices and repeat after compilation where possible. Label planned stock lights as predictions. Record local inward true bearings and midpoint bearing separately. Include the declination epoch for magnetic headings. Check intentional course offsets before considering any ILS change.
+
+Looking from threshold A toward B, use stations 0 and D, positive right. Positions beyond A and B use `-d` and `D+d`. For measurements inward from B, subtract station from D and negate the lateral offset. Derive separate expected offsets for pavement edges, paint centers and lamp centers. Group by feature and side.
+
+Save this synthetic equatorial case as `checks.json`. From the skill root run `python -B scripts/check_axis.py checks.json`, or use absolute paths. The sample tolerances are illustrative.
+
+```json
+{
+  "thresholds": [[0, 0], [0, 0.01]],
+  "tolerance_m": 0.1,
+  "points": [
+    {"id":"west","group":"axis","lat_lon":[0,-0.002],"right_m":0,"along_m":-222.639},
+    {"id":"east","group":"axis","lat_lon":[0,0.011],"right_m":0,"along_m":1224.514},
+    {"id":"north","group":"control","lat_lon":[0.0002,0.005],"right_m":-22.115,"tolerance_m":0.2}
+  ]
+}
+```
+
+- Supply UTF-8 JSON with WGS84 decimal degrees in latitude, longitude order. Order `thresholds` from A to B. Give each point a unique string `id`, measured or exported `lat_lon` and independently expected `right_m`. Optionally set `group`, `along_m` and a positive local `tolerance_m`. With a station, the checker compares planar distance. Otherwise it compares absolute lateral error. At least one known side point must satisfy `abs(right_m) > tolerance_m`. Verify its independence and end assignment manually.
+- JSON output includes threshold separation, bearings, stations, offsets and observed minus expected residuals. Exit codes are 0 for samples within tolerance, 1 for an exceedance and 2 for invalid or unsupported input. Per-group `drift_m_per_km` fits lateral residual against observed station and is null below 1 m of span.
+- Check outliers and span first. A common shift suggests origin or datum. Growing drift suggests heading, true versus magnetic confusion or pivot. Opposite signs suggest width or reflection. A local step suggests a tile seam. Treat each as a hypothesis.
+- The checker projects zero-height WGS84 Earth-centered coordinates onto a local tangent plane near the threshold midpoint and handles the antimeridian. Limit screening to baselines from 1 m to 10 km, samples within 10 km of the midpoint and absolute latitude below 85 degrees. It cannot establish elevation, physical accuracy, threshold displacement corrections, signal behavior, coverage or runtime blending.
+
+## Elevation and imagery
+
+1. Prefer official survey metadata. Record DTM versus DSM, native spacing, coverage mask, date, vertical accuracy, void code, rights and resampling by source zone. Preserve original resolution labels after interpolation. Display zoom and output spacing cannot establish native precision.
+2. Decode per source, mask voids before reprojection and check pixel centers, latitude orientation and shared edges. For compatible datums, ellipsoidal height `h = H + N` with orthometric height `H` and geoid undulation `N`. Local or normal heights need the applicable conversion model. Verify signs at several known points. Check SDK object, terrain, AGL and MSL semantics to avoid double corrections.
+3. Preserve a stock comparison. Fit the longitudinal profile to controls and interpolate along taxi routes toward the apron. Smooth changes in grade while retaining supported crossfall and drainage. Adjust platforms, slopes and roads locally. Blend continuously to stock with shared edge samples. Prefer stock in voids. Measure grade changes, steps and suspended foundations.
+4. Where licensing permits, feather imagery and remove obsolete buildings, temporary barriers, aircraft and duplicate paint. Correct elevation separately.
+
+## Terrain handoff
+
+- Compare stock grading, runway deformation, airport flattening, rectangle priorities and falloffs, secondary heightmaps, streamed TIN and other packages. An omitted profile may still allow automatic grading. Establish ownership before local exclusions. Repeated priority increases can hide overlap.
+- Bound coverage from the **actual mesh**. Include outer shoulders, paving beyond thresholds, turn-pad bends, connectors and service roads. Cut cross-sections perpendicular to seams. Check grid dimensions, corner order, voids, units, compiled samples and shared perimeter nodes. Avoid relying on overlapping falloffs to seal gaps. Recheck wheel tracks, building and sign bases, [light supports and optical centers](lighting.md).
+- Preserve supported gradients. Only test a constant-height core when justified and accepted after evaluating adjacent elevation differences. In that variant, test explicit equal runway endpoint elevations and zero deformation controls with a shared outer transition. Never import another site's geoid correction.
+- If offline profiles pass but wheel contact fails, log the loaded package, terrain detail and station. In DevMode isolate bare terrain from projected surfaces, toggle one layer at a time and obtain runtime ground readings when available.

@@ -1,0 +1,1 @@
+id,symptom,issue_ref,baseline_hash,case_id,observed,assumed_cause,confirmed_evidence,single_change,commit_or_variant,retest_case,negative_control,observed_after,status,residual_risk,rollback

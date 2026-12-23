@@ -1,27 +1,36 @@
-# 版本、跨机交接与发布
+# Handoff and release
 
-## 冻结版本
+## Freeze a candidate
 
-- 开工前检查 Git 远端 URL、当前分支、暂存与未提交项。用 fetch 和远程跟踪引用只读比较祖先、树和变更清单。不要 pull 覆盖用户改动。用独立输出目录生成新变体；需要额外检出时遵从项目约定。保留上个通过版本和回退入口。
-- 记录代码提交、实际构建子目录、生成器输入、导出变体、包 ID、GUID、依赖锁、游戏、SDK 和导航周期。发布候选子目录可能比仓库根目录新。当前 SDK 快照若脱离历史生成器，单列不能再生的步骤。不要用旧生成器重写发布候选。
-- PR 关联 Issue，区分修复和待实测。按用户明确授权决定是否提交、推送、合并、发私有预览或公开上传。标签指向核验过的提交；合并后再比对工程树。保密或受限源文件不要随公开仓库或自动生成的源代码包泄露。不要用 Git 历史中的大文件代替发行附件。
+1. Inspect remotes, branch, staged and unstaged work. Where authorized, fetch and compare ancestry and trees without pulling over local edits. Resolve the tested subdirectory and variant before regenerating anything. Preserve the last passing build and rollback instructions.
+2. Record the commit, generator inputs, seed, export settings, package ID, GUIDs, dependency versions, simulator, SDK, navigation cycle, test environment and artifact hashes in the [release record](../assets/release.md). Flag any step the snapshot cannot reproduce. Never run an outdated generator over the candidate.
+3. Link changes to issues, evidence and pending tests. Verify the merged tree before tagging. Keep restricted inputs out of public history, source archives and logs. Use separate distribution attachments for large artifacts. Confirm authority for each destination and visibility.
 
-## 三种不同的交付
+## Separate delivery types
 
-| 类型 | 带走 | 排除 |
+| Delivery | Include | Keep out |
 |---|---|---|
-| 可编辑源 | 原创建模文件、程序化种子、参数、贴图源、依赖版本、可再生步骤、许可允许的输入 | 私有证据、缓存、密钥、未经授权的源文件 |
-| SDK 编译交接 | 正确的 Project、PackageDefinitions、实际 AssetDir、模型与位图描述、必要的配置、工具、启动约定、构建指南和检查表 | 历史变体、编译缓存、无关预览、SDK 工具本体、旧运行包 |
-| Community 安装包 | 本次验证的单一运行目录，直接含 manifest.json、layout.json 及实际登记内容 | 源工程、脚本、父级 Packages、旧文件、无权捆绑的依赖和可选 GSX 配置 |
+| Editable source | Original models, parameters, textures, pinned dependencies, permitted inputs and reproducible steps | Restricted evidence, caches, credentials and unlicensed inputs |
+| SDK handoff | Active project, package definitions, asset directories, models, bitmap descriptors, build tools, invocation and test plan | Other variants, caches, offline previews, SDK binaries and stale runtime packages |
+| Community download | One tested package directory with manifest.json, layout.json and registered runtime contents | Source, helper scripts, outer Packages folder, legacy files, optional GSX files and unrelated documentation |
+| Optional service download | Authorized profile and required companion files, matched to the tested scenery and service versions | Copied third-party profiles, packaging tools, private paths and explanatory TXT files |
 
-用白名单收集 SDK 输入，解压到独立位置后重跑依赖检查，逐文件比较冻结树。交接说明要给出可复制的相对路径、所需工具、实际变体参数、预期输出、失败日志和回退。记录游戏启动条件；文档中的示例授权不能代替用户当前授权。无游戏电脑时明确“待编译”。
+Collect SDK inputs by allowlist. Restore to a clean directory and repeat dependency checks against the frozen tree. Provide exact relative paths, variant arguments, expected files, simulator launch conditions, error report location and rollback in the developer handoff. Mark an unbuilt handoff as pending compilation.
 
-安装包使用 SDK 输出和通过检查的发布目录。目录更名、作者字段或许可证更改可能影响加载和依赖；确需调整时保存差异白名单，核对版本和引用，按 SDK 规则更新清单，重新验证最终实际交付包。压缩后回读每个条目，比对路径、大小、CRC 与内容摘要，生成 ZIP 的 SHA-256。对下载件或托管方摘要再复核。不同版本互斥时说明旧包 ID 与清理方式。
+## Release checks
 
-## Flightsim.to 投稿准备
+- [ ] **Identity.** Match the package reference, definition filename, runtime folder, author, version, manifest, layout, optional ContentHistory path and package name. Record old IDs to disable. Scenery and profile versions may differ.
+- [ ] **Rename.** List allowed field, path, size, timestamp and total changes first. Compare all other files byte for byte. Distinguish a technical ID from a compiler-generated virtual scenery path. Confirm retained indexes still reach the actual BGL. Rebuild and retest changes to binary links, internal paths or signature constraints.
+- [ ] **Community package.** Verify the matching build report, output and [package inventory](tools.md). Check the actual ZIP against staging by path, size, CRC and digest. Apply a separate explicit member allowlist for other distribution formats. Extract to an empty directory. Verify the expected first level, resolved links, conflicting installations, optional dependencies, removal and restore. Record extraction and in-simulator loading separately.
+- [ ] **Every attachment.** Compare the [delivery receipts](tools.md#delivery-receipts) against the independent list of required downloads. Check members, versions, sizes and final ZIP hashes including GSX. Removing instructions, changing compression or editing an archive comment invalidates an earlier receipt. Reconcile changes before refreshing checksums. Recheck hosted files after upload.
+- [ ] **Rights and privacy.** Check imagery, charts, elevation data, texture channels, fonts, reuse terms, trademarks and liveries. Document permitted derivatives and credits. Keep mandatory notices accessible as required by their licenses. Do not rely on archive comments surviving repacking. Inspect metadata, user paths, debug files, source history and scripts.
+- [ ] **Function and recovery.** Review [flight checks](verification.md#simulator-and-flight-checks). Hold acceptance for known loading failures, duplicated operational facilities, lost navigation or unavailable core service. Restore the source backup in isolation, open the assembly and verify textures, external dependencies and the current build entry. Disclose unresolved checks.
 
-1. 取 [官方规则与上传限制](sources.md)，复核当前账号表单、类别、许可声明、文件和图片限制。帮助页和历史教程有冲突时记录尚未确认项，不把配额或历史数值写死。
-2. 依适用规则，标题有 ICAO 时从其开始，简短写机场名，版本使用独立字段。准备英文说明、当地语言译文、经核实的坐标、地域与分类、依赖链接、支持平台、已测试功能、已知问题、更新日志和作者。参照 `assets/release.md` 分字段交付。
-3. 主文件能独立安装，不拆分分卷。GSX 或其他可选配置单列适用版本、目录、备份、冲突与卸载。必需依赖与可选增强明确分开。审核版权、书面授权、开放数据来源、派生说明、共同作者和字体。用户确认地景免费不能替代第三方许可。
-4. 使用当前候选的真实游戏截图，保留原片与机型、时间天气、地点、包哈希。封面、停机位、滑行、进近、夜景和独特设施按可读性排序，说明外部飞机和第三方内容。渲染图另标，不冒充实机。按平台规则准备安全扫描；把私人包提交给外部扫描服务属于外传，需要相应授权。
-5. 先准备草稿、附件和检查记录。仅在授权覆盖目标平台与可见性时上传。先验证附件再公开，记录 URL、版本、审核状态和下载复验。平台待审核不等于已上线。
+## Flightsim.to listing
+
+- Check the [current platform rules](sources.md), account form, category, licensing choices, required metadata, file limits and image constraints. Resolve conflicts against the live form. Do not hard-code old limits.
+- Put explanatory material on the **listing page**. Omit README, installation, credits and changelog TXT files from the main and optional downloads. Keep internal checklists and receipts in the review area. Retain required runtime files and legally mandatory notices. Document any exception or replace an asset whose terms cannot be met.
+- Prepare short, copy-ready fields for title, verified features, platform, installation, dependencies, optional GSX setup, known issues, credits and changes. Lead with the ICAO code when applicable. Use separate version fields and concise localizations. Include tested compatibility, prior IDs, conflicts and removal steps. Distinguish required dependencies from optional enhancements.
+- Supply one independently installable main download. List each optional profile's compatible version, target directory and backup steps. Free distribution still requires permission for third-party work.
+- Prefer captures of the final candidate. Keep originals with location, aircraft, weather, time and package hash. Check cover and thumbnail legibility. Select actual gate, taxi, approach, night and distinctive local views where available. Identify external add-ons and label offline renders. Omit outdated or misleading details. Never invent unobserved scenery or lighting.
+- Deliver drafts for review. Treat third-party scanning services as external uploads. Submit only when authorized, then record the URL, version, moderation state and downloaded artifact verification. Pending review is a separate state from publication.

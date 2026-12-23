@@ -15,6 +15,7 @@ def create(target, mode, ident=None):
         (target/name).mkdir(parents=True)
     for name, sub in [('evidence.csv','evidence'), ('facilities.csv','source/airport'),
                       ('ownership.csv','source/airport'), ('test-runs.csv','tests'),
+                      ('assets.csv','source'), ('gates.csv','tests'), ('regression.csv','tests'),
                       ('release.md','release')]:
         shutil.copyfile(assets/name, target/sub/name)
     (target/'project.json').write_text(json.dumps(cfg, indent=2, ensure_ascii=False)+'\n', encoding='utf-8')

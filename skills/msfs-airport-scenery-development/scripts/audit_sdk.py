@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import re
 import struct
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
@@ -14,10 +15,22 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def graph(apt, strict, warnings, near):
+def reachable(routes, seeds, blocked=()):
+    found = set(seeds).difference(blocked)
+    todo = list(found)
+    while todo:
+        for node in routes[todo.pop()]:
+            if node not in found and node not in blocked:
+                found.add(node)
+                todo.append(node)
+    return found
+
+
+def graph(apt, strict, warnings, near, min_parking=0, min_runway_paths=0, check_holds=False, min_jetways=0):
     ident = apt.get('ident', '?')
     parks, keys, points, routes, runway = {}, {}, set(), defaultdict(set), set()
     links = defaultdict(set)
+    holds, runway_edges = set(), set()
 
     def unresolved(message):
         msg = ident + ': ' + message
@@ -34,6 +47,8 @@ def graph(apt, strict, warnings, near):
         i = int(p.attrib['index'])
         require(i not in points, f'{ident} duplicate taxi point {i}')
         points.add(i)
+        if p.get('type','').upper() in ('HOLD_SHORT', 'HOLD_SHORT_NO_DRAW'):
+            holds.add(i)
     for p in apt.findall('TaxiwayParking'):
         i = int(p.attrib['index'])
         k = key(p)
@@ -53,6 +68,9 @@ def graph(apt, strict, warnings, near):
         if a not in points or b not in (parks if kind=='PARKING' else points):
             unresolved(f'unresolved {kind} path {a}->{b}')
             continue
+        if a==b and kind in ('TAXI','RUNWAY','PATH'):
+            unresolved(f'self-loop {kind} at {a}')
+            continue
         if kind=='PARKING':
             links[b].add(a)
         if kind in ('TAXI','RUNWAY','PATH'):
@@ -60,14 +78,21 @@ def graph(apt, strict, warnings, near):
             routes[b].add(a)
             if kind=='RUNWAY':
                 runway.update([a,b])
-    pending = list(runway)
-    while pending:
-        for i in routes[pending.pop()] - runway:
-            runway.add(i)
-            pending.append(i)
-    for p in apt.findall('TaxiwayParking'):
-        if p.get('type','').upper() not in ('VEHICLE','FUEL','DOCK_GA') and not (links[int(p.attrib['index'])] & runway):
+                runway_edges.add(tuple(sorted((a,b))))
+    aircraft = [p for p in apt.findall('TaxiwayParking')
+                if p.get('type','').upper() not in ('VEHICLE','FUEL','DOCK_GA')]
+    require(len(aircraft)>=min_parking, f'{ident} insufficient aircraft parking: {len(aircraft)} < {min_parking}')
+    require(len(runway_edges)>=min_runway_paths, f'{ident} insufficient RUNWAY paths: {len(runway_edges)} < {min_runway_paths}')
+    connected = reachable(routes, runway)
+    bypass = reachable(routes, runway, holds) if check_holds else set()
+    if check_holds:
+        require(aircraft and runway and holds, f'{ident} need aircraft parking, RUNWAY and hold-short points')
+    for p in aircraft:
+        starts = links[int(p.attrib['index'])]
+        if not (starts & connected):
             unresolved(f'no local route to RUNWAY for {key(p)}')
+        if starts & bypass:
+            raise ValueError(f'{ident} hold bypass from {key(p)} via {sorted(starts & bypass)}')
     seen = set()
     for jet in apt.findall('Jetway'):
         k = key(jet, True)
@@ -76,7 +101,16 @@ def graph(apt, strict, warnings, near):
         seen.add(k)
         if k not in keys:
             unresolved(f'unresolved jetway {k}')
-        require(jet.find('SceneryObject/SimObject') is not None, f'missing jetway SimObject {k}')
+        objects = jet.findall('SceneryObject')
+        sims = jet.findall('SceneryObject/SimObject')
+        require(len(objects)==len(sims)==1 and sims[0].get('containerTitle','').strip(),
+                f'{ident} expected one jetway SceneryObject and named SimObject {k}')
+    for p in aircraft:
+        if p.get('passengerAccessType','').upper()=='JETWAY' and key(p) not in seen:
+            unresolved(f'JETWAY parking without local Jetway {key(p)}')
+    require(len(seen)>=min_jetways, f'{ident} insufficient jetway stands: {len(seen)} < {min_jetways}')
+    if strict and (not aircraft or not runway):
+        warnings.append(f'{ident} empty aircraft parking or RUNWAY set, route coverage incomplete')
     for delete in apt.findall('DeleteAirport'):
         active = [k for k,v in delete.items() if v.lower() in ('1','true','yes')]
         if active:
@@ -86,15 +120,20 @@ def graph(apt, strict, warnings, near):
         if r.get('preset') and r.get('preset') not in presets:
             unresolved('missing local light preset ' + r.get('preset'))
     return dict(ident=ident, parking=len(parks), jetways=len(apt.findall('Jetway')),
+                aircraft_parking=len(aircraft),runway_paths=len(runway_edges),
+                hold_points=len(holds),hold_bypass_checked=check_holds,
                 points=len(points), paths=len(apt.findall('TaxiwayPath')),
                 light_rows=len(apt.findall('ApronEdgeLights/EdgeLights')))
 
 
-def audit(project, strict=False, bitmaps=False, near=1.0):
+def audit(project, strict=False, bitmaps=False, near=1.0, *, min_parking=0, min_runway_paths=0, check_holds=False, min_jetways=0):
     project = Path(project).resolve(strict=True)
     root = project.parent
     warnings, groups, airports, files = [], [], [], set()
     require(math.isfinite(near) and near>=0, 'Invalid proximity distance')
+    require(all(type(k) is int and k>=0 for k in (min_parking,min_runway_paths,min_jetways)), 'Invalid network minima')
+    require(strict or not (min_parking or min_runway_paths or min_jetways or check_holds),
+            'Network minima and hold checks require --strict-local-network')
     def get(parent, relative, directory=False):
         name = relative.replace('\\','/').strip()
         require(name and not name.startswith('/') and ':' not in name, f'bad path {name}')
@@ -126,6 +165,7 @@ def audit(project, strict=False, bitmaps=False, near=1.0):
     require(files,'No supported asset directories')
     counts, guids, triangles = Counter(), {}, Counter()
     png_pixels = 0
+    heightmaps = []
     for f in sorted(files):
         ext = f.suffix.lower()
         counts[ext] += 1
@@ -148,17 +188,31 @@ def audit(project, strict=False, bitmaps=False, near=1.0):
                     require(get(f.parent,name) in files, f'LOD outside active groups: {name}')
             if doc.tag=='FSData':
                 for apt in doc.findall('Airport'):
-                    airports.append(graph(apt,strict,warnings,near))
+                    airports.append(graph(apt,strict,warnings,near,min_parking,min_runway_paths,check_holds,min_jetways))
                 counts['projected_meshes']+=len(doc.findall('.//ProjectedMesh'))
-                for tile in doc.iter('Heightmap'):
-                    if 'data' in tile.attrib:
-                        values = tile.get('data').split()
-                        width = int(tile.attrib['width'])
-                        require(width>0 and len(values)==width*width and all(math.isfinite(float(x)) for x in values),f'Invalid square heightmap in {f}')
+                for rect in doc.iter('Rectangle'):
+                    if rect.find('Heightmap') is not None and 'width' in rect.attrib:
+                        w = float(rect.get('width'))
+                        require(math.isfinite(w) and w>0, f'Invalid Rectangle width in {f}')
+                for index,tile in enumerate(doc.iter('Heightmap')):
+                    if 'data' not in tile.attrib:
+                        warnings.append(f'{f.name} heightmap {index}: no inline data, dimensions not checked')
+                        continue
+                    values = tile.get('data').split()
+                    width = int(tile.attrib['width'])
+                    require(width>0 and values and len(values)%width==0 and
+                            all(math.isfinite(float(x)) for x in values),
+                            f'Invalid heightmap data in {f} tile {index}, columns={width}, samples={len(values)}')
+                    rows = len(values)//width
+                    if min(rows,width)<2:
+                        warnings.append(f'{f.name} heightmap {index}: single row or column, check SDK geometry')
+                    heightmaps.append(dict(file=f.relative_to(root).as_posix(), index=index,
+                                           columns=width, rows=rows, samples=len(values)))
         elif ext=='.gltf':
             doc = json.loads(f.read_text(encoding='utf-8-sig'))
             require(doc.get('asset',{}).get('version')=='2.0', f'Expected glTF 2.0 in {f}')
-            lod=f.stem.rpartition('_LOD')[2] or 'other'
+            match = re.search(r'_LOD(\d+)$', f.stem, re.I)
+            lod = match[1] if match else 'other'
             for mesh in doc.get('meshes',[]):
                 for primitive in mesh.get('primitives',[]):
                     counts['primitives']+=1
@@ -188,7 +242,7 @@ def audit(project, strict=False, bitmaps=False, near=1.0):
         warnings.append('GLB internals not inspected, run a glTF validator separately')
     if strict:
         require(airports, 'No airport for local network check')
-    inventory=dict(triangles_by_filename_lod=dict(triangles),png_pixels=png_pixels,
+    inventory=dict(heightmaps=heightmaps, triangles_by_filename_lod=dict(triangles),png_pixels=png_pixels,
                    png_mib_assuming_8bpp_full_mips=round(png_pixels*4/3/2**20,2))
     return dict(groups=groups,counts=dict(counts),airports=airports,warnings=warnings,inventory=inventory,
                 scope='Static resource and local graph checks only. Review all warnings.')
@@ -198,10 +252,16 @@ if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('project', type=Path)
     p.add_argument('--strict-local-network', action='store_true', help='Require locally resolved fixed-wing taxi and parking graph')
+    p.add_argument('--min-parking', type=int, default=0, help='Minimum local aircraft stands per Airport')
+    p.add_argument('--min-runway-paths', type=int, default=0, help='Minimum distinct local RUNWAY edges per Airport')
+    p.add_argument('--min-jetways', type=int, default=0, help='Minimum distinct served parking keys per Airport')
+    p.add_argument('--check-holds', action='store_true', help='Fail if any aircraft stand can bypass local runway holds')
     p.add_argument('--bitmap-config', action='store_true', help='Require adjacent image.xml descriptors for this SDK profile')
     p.add_argument('--near-m', type=float, default=1., help='Report nearby parking centers. Not a clearance test.')
     a = p.parse_args()
     try:
-        print(json.dumps(audit(a.project,a.strict_local_network,a.bitmap_config,a.near_m),indent=2,ensure_ascii=False))
+        print(json.dumps(audit(a.project,a.strict_local_network,a.bitmap_config,a.near_m,min_parking=a.min_parking,
+                               min_runway_paths=a.min_runway_paths,min_jetways=a.min_jetways,
+                               check_holds=a.check_holds),indent=2,ensure_ascii=False))
     except (ValueError,OSError,KeyError,TypeError,ET.ParseError) as exc:
         p.error(str(exc))

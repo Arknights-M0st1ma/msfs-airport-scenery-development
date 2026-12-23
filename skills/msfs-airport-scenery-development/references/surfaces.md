@@ -1,20 +1,36 @@
-# 道面、标线、草缘和覆盖冲突
+# Pavement, markings and scenery boundaries
 
-## 单机位样板
+## Design one pavement sample
 
-1. 选使用频繁、可见廊桥与地勤运动的区域。先在无遮挡视图检查颜色与分板，再放回飞机和地勤。将远景施工批次、中景伸缩缝与轮迹、近景骨料与孔隙、微观法线与漆边分别控制。
-2. 平面及车辙共用一份米制曲线和轮距数据。前轮沿导引路径，主轮在弯道内切，拖车和桥轮另取轨迹。停止点适度增磨，油污限于有原因的停放带，积水与排水口、坡面相符。按修复时间和流量控制强度。切勿整片压黑或用白漆底图烘一套旧线。
-3. 近景替换应裁开相应底面或在同一材质里混合。比较分区边界的颜色、缝位、法线、粗糙度分布和 UV 相位。不同分辨率的机位应保持物理尺度一致。先量实际横纵跨度，再换算重复次数；纹理图集边缘留足 mip 安全区。
-4. 区分原生道面、ProjectedMesh、涂装层、原生文字和运行路网。参见 [SDK 说明](sources.md)。当前投影烘入地形，支持基础与细节颜色、法线和打包图，金属度与 AO 不参与投影。重点检查 G 粗糙度、地形 LOD、纹理槽和实际雨天表现。`ASOBO_material_detail_map` 若适用，核对 detailColorTexture、detailNormalTexture、detailMetalRoughAOTexture、标量 UVScale 和扩展声明。不要把投影当普通实体材质。
-5. 样板从机鼻、桥下、机侧俯看和远景四处通过后，推广至主要机位。滑行道与跑道单独做铺装接缝、刻槽、接地橡胶和维修区。按当期图和实拍校正宽度、边缘、颜色、间距、入口、回转坪、等候线实虚面及牌面。特殊颜色不能跨机场套用。
+1. Use the [representative stand](models.md#representative-stand). Inspect slab layout and color unobstructed, then restore aircraft and equipment. Separate construction phases visible from the air, joints and tracks at medium range, aggregate and pores up close, and micro-normal and paint edges.
+2. Use one metric path and wheel geometry to place wear. The nosewheel follows the guide while main wheels cut inside bends. Trace trailers and bridge wheels separately. Concentrate wear at stops and fluid staining in plausible service areas. Follow drainage and slope for wetness. Respect traffic and repair dates. Avoid broad dark overlays or baking old paint into the base.
+3. Cut out the replaced region or blend within one material. Match color, joint positions, normal and roughness distributions and UV phase across boundaries. Derive repeat counts from both physical spans so changing resolution preserves scale. Leave atlas gutters for distant mips.
+4. Assign native surfaces, projected meshes, paint, native text and operational paths explicitly. Check the target [SDK documentation](sources.md). For terrain-baked projected meshes, verify base and detail color, normal and packed textures. The projection uses G roughness and ignores metallic and AO. Check texture slots, terrain LOD and actual rain response. When using `ASOBO_material_detail_map`, check the extension declaration, `detailColorTexture`, `detailNormalTexture`, `detailMetalRoughAOTexture` and scalar `UVScale`.
+5. Review from the nose, below the bridge, above the aircraft side and at distance before replicating. Tailor taxiway joints, runway grooves, touchdown rubber and repairs separately. Use current charts and imagery to check widths, spacing, edges, thresholds and turning pads.
 
-## 冲突排查
+## Runway entries and holding positions
 
-| 实机现象 | 先隔离 | 再修复与复验 |
+Keep a record per junction with orthophoto crop ID, ground resolution, date, cockpit approach direction, effective chart and photographs of both sides where available. Mark unresolved details explicitly.
+
+- **Paint and glyphs.** Some Japanese airports in snowy regions use yellow runway paint. Verify designators, threshold bars, aiming points, touchdown zones, centerline and edges separately. Compare construction records where available. A chart legend, one winter screenshot or one measured contract item cannot establish airport-wide color or width. Preserve distinctive and local-language glyphs.
+- **Boundary geometry.** Distinguish pavement edge, stripe center, full paint extent, shoulder and light row. Record breaks or continuous lines on each side, including restricted connectors and the opposite edge with no entry. Fit arc endpoints to imagery. Constrain branch endpoints and tangents to the main curve. Record residuals. Keep the functional path continuous beneath any gaps for stand numbers.
+- **Full-width cuts.** Sample the final paint polygons across the entry start, midpoint and end, increasing density on bends. Inspect for unintended slivers inside the opening and verify surviving width beside it. Measure twin stripe spacing and intersections separately. Compare network points, painted area, lights and clearances at shared stations. If aligned world vertices still show a seam, test a common projection origin, rotation and boundary vertices.
+- **Holding direction.** From the runway entry viewpoint, verify single or paired designators, order, solid and dashed sides, surface text, adjacent signs, lights and holding nodes. Confirm each end or intermediate intersection independently. An illustration for one hold cannot specify every location. Inspect both entry and exit views and legibility under snow.
+- **Visibility.** Estimate texels across a stripe as `width in metres × local texels per metre ÷ 2^mip_level`. Test oblique views after terrain projection and rebaking. Isolate base and paint color, normals and roughness. Check for unique numbering, edges or repair detail before removing duplicate channels.
+
+## Exclusion tests
+
+Identify each source separately. A rectangle affects only its declared categories. Test airport records, library objects, generated buildings, roads, vehicles, vegetation, light rows, windsocks and runtime injections. Map the old anchor and bounds, including objects offset from their proposed replacements. Record scope, provenance, rollback and adjacent objects expected to survive. Check available categories and priority behavior for the target SDK version.
+
+| Symptom | Isolate | Correct and retest |
 |---|---|---|
-| 源纹理有线，运行时丢失或白色重影 | 对比原版、仅地表、仅网络、合成版。检查编译实际加载的纹理、UV、投影归属、原生自动标线与透明跑道。 | 每类线指定唯一绘制来源。替换路网前确认自动中线是否会消失。把需要机场排序的层归入相应 Airport，核对 drawOrder、priority、groundMerging，不能仅调高数值。检查底图与独立漆层是否重复。 |
-| 停车位线斜切、盲道断带 | 分离原生停车生成、投影、地形和自定义车。检查大三角形跨曲面、UV 接缝、同优先级重叠。 | 在变化处细分、共边采样；控制排除边界。近远载入和逆光复测。 |
-| 双重塔台、桥体穿插、街灯照亮车顶 | 分别识别原生库对象、通用建筑、检测建筑、道路灯、机场定义、第三方同场包。 | 按类型用小范围矩形、多边形或机场层配置。核对设施清单和边界外正常对象。排除建筑不会自动解除 Jetway 绑定。 |
-| 实体草长在跑道上 | 关闭草卡、地表覆盖和原生植被分别观察。 | 把硬质道肩实际外轮廓、转弯外扩、维护路与灯位做成避让面。计算每档叶片变换后的顶点和三角面与避让面是否相交，包含边交叉和整面包围。不要只测实例原点。 |
+| Missing or ghosted paint | Compare stock, surfaces only, network only and combined variants. Inspect loaded textures, UVs, projection ownership, automatic markings and transparent runway settings. | Assign a single drawing source per marking. Check whether replacing the network disables automatic centerlines. Place layers requiring airport ordering under the correct Airport and review `drawOrder`, `priority` and `groundMerging` together. Inspect the base for baked duplicates. |
+| Diagonal parking stripes or broken tactile paving | Separate procedural parking, projections, terrain and custom vehicles. Check large triangles crossing slopes, UV seams and equal-priority overlaps. | Subdivide where slope changes, share boundary samples and constrain the exclusion. Recheck near, far, after reload and against the light. |
+| Duplicate towers, interpenetrating bridges or streetlights over vehicles | Distinguish library objects, generic or detected buildings, road lighting, airport definitions and other packages. | Use targeted rectangles, polygons or airport-layer changes by type. Verify the facility list and nearby survivors. Excluding a building leaves its jetway binding to be checked separately. |
+| Grass on a hard shoulder | Toggle custom grass cards, surface coverage and native vegetation independently. | Create clearance masks from actual shoulders, turn fillets, service roads and light positions. Intersect transformed blades and triangles at every LOD against these masks. Include edge crossings and complete containment. An instance origin alone misses overhangs. |
 
-从混凝土到沥青、裸土、碎石、草皮、灌木分层过渡。按可见实景做不规则宽度、排水格栅、割草方向和稀疏小簇；视距远时淡化透明草卡。不要以统一模糊圈遮盖接缝。原生对象类型、可用排除项和优先级均随 SDK 变化，删除或替换前先记录作用域、数据来源和恢复路线。
+Before removing signs, inventory direction panels. Before replacing apron lights, trace shared rows. Verify retained beacons, ILS, frequencies, procedures, starts and other stands, including objects beyond the work boundary. See [operational ownership](operations.md).
+
+## Edge transitions
+
+Use observed bands of concrete, asphalt, bare soil, gravel, turf and shrubs. Vary widths with drainage, mowing and maintenance. Add documented grates and sparse clusters, keeping sightlines and movement areas clear. Favor native seasonal vegetation where suitable and fade distant alpha cards. Inspect the actual boundary rather than hiding seams with uniform blur.

@@ -1,0 +1,13 @@
+stage,scope,input_ref,variant,check_record,reviewer,status,evidence,remaining_risk,reopen_if
+01,survey,,,,,untested,,,
+02,coordinates,,,,,untested,,,
+03,ownership,,,,,untested,,,
+04,architecture,,,,,untested,,,
+05,environment,,,,,untested,,,
+06,pavement_and_network,,,,,untested,,,
+07,terrain_lights_nav,,,,,untested,,,
+08,gsx,,,,,untested,,,
+09,offline_build,,,,,untested,,,
+10,in_sim,,,,,untested,,,
+11,regression,,,,,untested,,,
+12,release,,,,,untested,,,

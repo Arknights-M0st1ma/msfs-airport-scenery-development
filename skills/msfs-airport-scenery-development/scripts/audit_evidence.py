@@ -3,16 +3,56 @@ import argparse
 import csv
 import json
 import hashlib
+import re
 from pathlib import Path
 
 
-def audit(path):
+def check_references(path, ids, blocked):
+    """Resolve source IDs only. Permission for the intended use needs separate review."""
+    count = 0
+    with path.open(encoding='utf-8-sig', newline='') as f:
+        rows = csv.reader(f, strict=True)
+        names = next(rows, [])
+        if len(set(names)) != len(names):
+            raise ValueError(f'{path} duplicate CSV header')
+        keys = [k for k in ('asset_id', 'facility_id', 'id') if k in names]
+        refs = [k for k in ('evidence_id', 'evidence_ids') if k in names]
+        if not keys or not refs:
+            raise ValueError(f'{path} requires id, asset_id or facility_id and evidence_id or evidence_ids')
+        last = rows.line_num
+        for values in rows:
+            n, last = last + 1, rows.line_num
+            if not values:
+                continue
+            row = dict(zip(names, values))
+            key = next((row[k].strip() for k in keys if row.get(k, '').strip()), '')
+            where = f'{path}:{n} [{key or "missing ID"}]'
+            if len(values) != len(names):
+                raise ValueError(f'{where} wrong number of CSV fields')
+            count += 1
+            if not key:
+                blocked.append(f'{where} missing object ID')
+            sources = [part.strip() for k in refs if row[k].strip()
+                       for part in re.split(r'[;,|]', row[k])]
+            if not sources or not all(sources):
+                blocked.append(f'{where} missing evidence ID')
+            for source in sources:
+                if source and source.casefold() not in ids:
+                    blocked.append(f'{where} unresolved evidence ID {source}')
+    if not count:
+        raise ValueError(f'{path} empty related table')
+    return count
+
+
+def audit(path, related=()):
     ids, review, blocked = set(), [], []
     with path.open(encoding='utf-8-sig', newline='') as f:
         reader=csv.DictReader(f)
         required='id object source_uri author claim confidence use_scope terms_uri permission_record attribution capture_date effective_from local_file sha256'.split()
         if not set(required).issubset(reader.fieldnames or []):
             raise ValueError('Use the supplied evidence.csv fields')
+        if len(set(reader.fieldnames)) != len(reader.fieldnames):
+            raise ValueError(f'{path} duplicate CSV header')
         for n,r in enumerate(reader,2):
             if None in r or None in r.values():
                 raise ValueError(f'CSV row {n} has the wrong number of fields')
@@ -49,16 +89,21 @@ def audit(path):
                     raise ValueError(f'{k} source checksum changed')
     if not ids:
         raise ValueError('Empty evidence ledger')
-    return dict(records=len(ids),review=review,blocked=blocked,
-                scope='Record completeness only. Verify terms and final asset inventory manually.')
+    result = dict(records=len(ids),review=review,blocked=blocked,
+                  scope='Record completeness only. Verify terms and final asset inventory manually.')
+    if related:
+        result['related_rows'] = sum(check_references(Path(p), ids, blocked) for p in related)
+    return result
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('csv',type=Path)
+    p.add_argument('--related', type=Path, action='append', default=[], metavar='TABLE.csv',
+                   help='Resolve evidence_id or evidence_ids in a linked table. Repeat for more tables.')
     a=p.parse_args()
     try:
-        result=audit(a.csv)
+        result=audit(a.csv, a.related)
     except (ValueError,OSError,csv.Error) as exc:
         p.error(str(exc))
     print(json.dumps(result,ensure_ascii=False,indent=2))

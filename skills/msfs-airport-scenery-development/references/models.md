@@ -1,21 +1,45 @@
-# 建筑、材质与场景预算
+# Buildings, equipment and materials
 
-## 先验证空间关系
+## Representative stand
 
-- 从停机位驾驶舱、乘客舷窗和陆侧入口定义主要镜头。按实际建筑的基座、屋面轮廓、幕墙、雨棚支撑、退台、连廊和塔台关系分模块。先用正射测檐口和墙线，再由斜照片、楼板线、门窗和已知尺度校高。保留推定变量。不要把屋顶包围框当实体墙体，也不要默认存在独立塔台、玻璃拱顶或展望台。
-- 放置一个有方向的测试物，核对正面法线、左右端、设备间、楼内外标志和停车场。对照真机截图，沿同一坐标链检查模型、投影、独立灯与桥座。四者不同步时先查轴系、父节点和二次旋转。
-- 加窗洞、转角压边、门框进深、落水管、楼板、灯槽及少量座椅。只建外部能看见的窗口层次，设置背墙与有意的暗窗。玻璃全黑先查面朝向、透明排序、叠面、室内背光和光照环境，再调反射。薄板双面与实体玻璃分开测试。标识按实际宽高比和行距制作，复核远距可读性。
+Before replicating assets across the airport, assemble one terminal bay, a boarding interface, slab joints, paint and representative service equipment at real scale in metres. For a remote stand, use the actual boarding path. Label mock animations as previews and check [operational bindings](operations.md#jetway-integration) separately. For a local fix, reuse the affected area and approved cameras.
 
-## PBR 工序
+1. **Measure independently.** Use registered orthophotos for the plan and front, side and oblique views for heights. Record capture date, scale references, distortion correction, control points and occlusions. Solve one plane at a time. Separate projecting eaves, canopies, corners and recessed glass. Reserve identifiable corners, column feet or mullion intersections as check points. Record pixel errors and metric equivalents where calibrated. Set tolerances from source accuracy and fit requirements. Investigate dates, parallax, units and axes before refining geometry.
+2. **Freeze cameras.** Frame the stop bar and facade from the cockpit, equipment silhouettes from a cabin window, joints and supports from below the bridge, and the entrance and signs from landside. Document substitutes where needed. Save position, eye height, orientation, field of view, resolution, crop, exposure, white balance, weather, time and render settings for [repeatable comparisons](verification.md).
+3. **Compare before copying.** Review the reference, opaque clay model including windows, shaded render and reimported export in the same view. Unregistered images support qualitative comparisons only. Log evidence ID, camera, discrepancy, cause evidence, change and retest. Check bay spacing, sills, bridge opening, ground contact, material scale and legibility. Resolve shared discrepancies in this sample first.
 
-1. 能用影像重建时，先确认许可允许修改和贴图分发。选择同一平面，校正镜头后用四个以上控制点作透视矫正，用额外点量误差。遮罩反光、行人、阴影和窗内物体。低频照度估计在线性空间进行，避免把材料色带一起去掉。高光、阴影和反射不烘死于基础色。
-2. 只能观察时，用窗格数、拼缝尺度、颜色区间、板材周期和排水位置约束原创程序材质。按材料分离低频色变、中频接缝和近景颗粒。积尘在水平压边，雨迹沿水路，暴露金属局部锈蚀。保持翻修后的维护状态，保存随机种子。
-3. 以 glTF 常见工作流为基线，基础色和自发光颜色按 sRGB 解码，法线及物性为线性数据。常见 COMP 为 R 遮蔽、G 粗糙度、B 金属度，按导出器和实际材质核实绑定。涂漆面按涂层响应，裸露金属单独处理。检查切线、镜像 UV 和法线绿通道，用已知凸块对照目标 SDK 与离线查看器，避免重复反转。
-4. 对照当版导出器生成的位图描述与纹理槽。检查透明贴图的 alpha 保留、MASK 阈值、图集留边、mip 串色与 KTX2 实际输出。通用查看器可能忽略扩展。选同一个窗格、轮毂和机位接缝做晴天、阴天、低角度和雨后对照。
+## Building placement
 
-## 附属物与性能
+- Model the actual footprint, roof, curtain walls, canopies, setbacks, connectors and tower relationships. Distinguish wall positions from roof extents. Use floor lines, openings and known dimensions to constrain uncertain heights. Require evidence for features such as a separate tower or viewing deck.
+- Anchor each building group to an identifiable feature. Save the local vector from origin to anchor, facade direction and exported axes. Keep glazing, signs and roofing on the same transform. Reconstruct roof outline, door direction, corner elevations and each sill from the SDK placement. Exclude temporary assembly offsets. An extended foundation can hide a seam, but vehicle entrances still need a continuous driving surface.
+- Place an asymmetric test object and check front normals, left and right ends, service rooms, signs and parking. Trace the same point through model, projected pavement, separate lights and bridge base. If only one layer diverges, inspect its parent chain, axis convention and any second rotation.
+- Prioritize reveals, corner trims, drains, floor edges and light recesses visible from outside. Add backing walls, selected furnishings and deliberately dark windows. Preserve local letterforms, sign proportions and line spacing at operating distance. For black glass, inspect normals, transparent sorting, coincident panes, interior light and environment before changing reflectivity. Test thin double-sided sheets separately from glass solids.
 
-- 消防、机库、机房和航校先校门洞、体量、地基和机型尺度，再做小构件。静态飞机查翼型、翼根、轮距、机身截面和尾部。地勤车校轴距、工业轮、驾驶室斜面、拖钩和转向空间，分离漆、橡胶、轮毂、灯罩与玻璃。优先调整轮廓和反射。
-- 停车线与车位实例从同一份格位数据生成。按车身、镜子和转向外廓测距离，留车道、消防门、登机通道和活动桥运动范围。人物和行李按视线、用途和时段安排，避免与原生生成点、AI 和第三方设备占同一位置。
-- 复用小物网格和材质，按空间和可见性拆批，避免单个超大包围盒阻止裁剪。高档保留影响剪影和接缝的细节，中档合并小件，远档保留色块、灯光与主要轮廓。保持枢轴、关键动画父链、包围范围与光源一致。LOD 取值以当前 SDK 和 Debug LODs 为准。
-- 每档记录三角形、材质图元、实例、独立纹理、透明覆盖和常驻假设。纹理预算按各 mip 的块数量 × 每块字节数求和，共用资源去重。二维等比纹理全 mip 粗估为宽 × 高 × 有效 bpp ÷ 8 × 4/3。磁盘大小不表示显存。固定机型、视距、天气、分辨率、缓存及帧生成，测主线程、GPU 帧时和显存，按差值找瓶颈。
+## Material production
+
+1. **Source rights.** Use photo pixels only where modification and redistribution as textures are permitted. Correct lens distortion, rectify a single plane with at least four well-spread control points and measure error on extra points. Mask glare, people, shadows and interiors. Estimate broad illumination in linear space without removing real color bands. Keep highlights and reflections out of base color.
+2. **Original reconstruction.** For reference-only imagery, derive dimensions, panel rhythm, joint spacing, drainage and color range. Separate broad variation, seams and near-field grain. Place dust on ledges, streaks along drainage paths and corrosion on exposed metal. Respect recent repairs and save procedural seeds.
+3. **Texel density.** Divide occupied pixels on each UV axis by physical length before baking. Check unintended overlaps, projection cage, edge dilation, atlas gutters, mip bleed and compression. Replace only the undersampled region, matching texture phase at seams. Avoid stacked full surfaces.
+4. **Export.** Under the usual glTF convention, decode base color and emissive RGB as sRGB. Treat normals and physical properties as linear data. Check the exporter and material before assuming COMP uses R for occlusion, G for roughness and B for metallic. Test a known raised feature against the target SDK and offline viewer for tangent errors, mirrored UVs and double inversion of the normal green channel.
+5. **Read back.** Compare bitmap descriptors, texture slots, alpha retention, MASK cutoffs and compiled KTX2 mip levels. Generic viewers may ignore simulator extensions. Compare the same pane, wheel hub and slab joint under sun, overcast, grazing light and wet conditions.
+
+| Material | Acceptance |
+|---|---|
+| Glass | Pane width and frame depth divide reflections. Check parallax between backing, glass and frame. Avoid baked skies or permanent lighting. |
+| Painted metal | Separate coating response from exposed metal. Model silhouette folds, bake small rivets and verify a moving highlight crosses curves continuously. |
+| Concrete and asphalt | Match slab, seal, paving strip, aggregate and brush scales. Follow actual wheel tracks and maintenance patterns. Leave snow and surface water dynamic. |
+| Paint | Keep measured strokes legible after wear, roughness and mip generation. Check [projected markings and crossings](surfaces.md) at oblique angles. |
+
+## Secondary assets and cost
+
+- Check hangar, fire station, service and school building volumes, openings, foundations and aircraft clearance before detailing. For static aircraft, verify resident or visiting status, variant, livery and registration in the same period. Review fuselage sections, wing roots, tail, landing gear and propeller or rotor clearance. Keep operational stands available and test traffic conflicts.
+- Match ground service equipment wheelbase, track, cab rake, couplings and working mechanisms. For buses and cars, check roof, windshield, arch and bumper profiles in front, side and oblique clay views. Rebuild incorrect sections. Preserve structural creases and apply local bevels or weighted normals only where justified. Separate paint, rubber, hubs, lenses and glass. Spend detail on equipment visible during pushback before distant vehicles.
+- Drive stalls and vehicles from the same parking grid. Include mirrors, turning envelopes, access lanes, fire doors, boarding routes and bridge travel. Place people and baggage by activity and sightline. Check native spawns, AI and add-on vehicles.
+- Reuse meshes and materials. Batch by visibility and location so large bounds do not prevent culling. Keep silhouettes and joints up close, merge small components at intermediate levels and retain color, glazing, wheels and essential lights at distance. Check pivots, animation parents, bounds and lights across levels.
+- Per level, record triangles, material primitives, instances, distinct textures, alpha coverage and residency assumptions. Sum block count times bytes per block for each mip and count shared resources once. A full 2D mip chain costs roughly `width × height × effective bits per pixel ÷ 8 × 4/3` bytes for similarly sized dimensions. Disk size cannot predict residency. Compare main-thread and GPU frame times and VRAM at fixed aircraft, view distance, weather, resolution, cache state and frame generation.
+
+## LOD diagnostics
+
+1. For a white or popping asset, trace the model XML to the active mesh at each level. Force each level and compare screen-size thresholds, triangle counts, material assignments, base color factors and textures. A previously approved near mesh may serve as a middle level. Delaying every switch increases load.
+2. Run [audit_uv.py](../scripts/audit_uv.py) as described in the [tool guide](tools.md). Inspect the indexed triangles and actual UV set of each textured primitive. Separate missing data, repeated points and zero-area mappings by affected surface area. Distinguish deliberate atlas point samples and tiny quantized triangles from a collapsed body panel. Check distant sampling against white borders and neighboring tiles.
+3. Where permitted, compare your export and compiled texture bindings, UVs and mip levels. Use [Debug LODs](sources.md) in the simulator, varying distance and object detail separately along the same sightline. Separate transitions from streaming delay, exposure and material faults. Screen coverage depends on field of view, so avoid promising a fixed switch distance.

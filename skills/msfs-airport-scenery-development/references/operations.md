@@ -1,29 +1,49 @@
-# 机场定义、导航、地勤与可动设施
+# Airport definitions, navigation and ground services
 
-## 决定接管范围
+## Choose the scope of replacement
 
-1. 备份受验输入。记录游戏、SDK、导航周期、插件、机型、原版机场列表和相同路径截图。需要回读时可在已授权、运行中的模拟器用 SimConnect 读取。核对 SDK 头文件、结构大小、索引、计数、单位和枚举。用原生跑道路径或已知地物独立核对局部偏移的方向，切勿靠预期机位号猜正负。
-2. 纯增强先试保留原生定义。选择标识、匹配规则、机场范围和排除项前，核对 [Airport XML](sources.md) 及当前 SDK 样例。新建机场要有自己的运行定义。已有机场逐层决定所有权。外观增强一般无需重建全球导航。
-3. 用最小样板提前编译，测试继承的停车位引用能否解析。若失败，先查键、容器、引用作用域和构建组。选择保留原生桥、仅做固定端，或在**独立副本**提供获准且完整的机场路网。回读摘要只用于匹配和诊断，缺少属性的片段无法无损替代原生路网。
-4. 如果确需重建，将每项 `DeleteAirport` 开关与对应替代、受影响服务和反向测试配对。检查与覆盖有关的 Aprons、PaintedElements、ProjectedMeshes、Taxiways、Jetways、Runways、Starts 等。只启用确需替换的项。保留导航和程序，必要时核验原生 ILS 引用。只在旧层与新层的结果可对照时扩大替换范围。
+1. Preserve the accepted inputs. Record simulator and SDK builds, navigation cycle, add-ons, aircraft, stock facilities and matched views. If authorized, inspect the running simulator via SimConnect. Confirm SDK headers, structure sizes, indices, counts, units and enumerations. Derive local offset signs from a known feature or runway path independently of expected stand numbers.
+2. For enhancements, test stock inheritance first. For new airports, define the required operations. Check [Airport XML and installed samples](sources.md) for identity, matching, boundaries and exclusions. Assign ownership by layer. Visual changes rarely require a new navigation database.
+3. With build authorization, test one stand to see whether an inherited parking reference resolves. If it fails, inspect keys, containers, reference scope and active asset groups. Consider retaining the native bridge, supplying only its fixed connector or testing a complete authorized local network in an isolated variant. A facility summary with missing attributes cannot reconstruct the original network faithfully.
+4. For each enabled `DeleteAirport` flag, record the replacement or deliberate removal, affected services, rollback and a nearby feature that must survive. Review aprons, painted elements, projected meshes, taxiways, jetways, runways and starts separately. Preserve navigation, procedures and required ILS references. Compare old and new results before expanding scope. Check [object exclusions](surfaces.md#exclusion-tests) independently.
 
-## 机场几何和导航
+## Runway and navigation checks
 
-- 逐端核对位置、真航向、编号及平行后缀、宽度和纵坡。检查主次端起始点、入口移位、越端、可用距离、起降限制、边灯与 PAPI 的端别。跑道表面透明、原生标志禁用、中心灯配置与路线绘制是不同属性。重建后验证世界地图两端起飞、滑行、回转和落地。
-- 分别记录 LOC、GP、ILS/DME、VOR/DME、NDB、气象仪器等的实际存在、识别、坐标、高度、频率、周期与状态。实景天线模型、运行引用与导航信号三列分开。GNSS 程序不推导虚构地面台。检查同一机型、同一周期下原版与本包的选台、程序列表、航向道和下滑指示。第三方导航库另测，出现偏差先查基准与周期。
-- 机位实际标号、停车键（名称、编号、后缀）、内部索引、停机点、飞机参考点、前轮、停止横杠和 L1 舱门分别记录。先按距离、航向和半径筛选，再验唯一性与连通性。两键同处需查重，不能以另加高编号机位补救。
-- 从停车路径沿滑行图追踪到跑道路段。核实弯道半径、翼尖扫掠、单向限制、等待点方向、跑道入口、地勤车辆通行以及机坪侧回转净空。无平行滑行道时验证实际反向滑行和掉头路径。脚本的无向图连通通过不等于 AI、ATC 与车辆能正常运行。
+- At each end verify threshold position, true bearing, designator and parallel suffix, width, grade, starts, displacement, overrun, declared distances, operational restrictions, lights and PAPI assignment. Review [survey control](survey.md) before altering either pavement or lights. Transparency, automatic markings, centerline lights and route drawing have separate controls. Test starts at both ends from the World Map, taxi, turnarounds and landings.
+- Inventory confirmed LOC, glide path, ILS/DME, VOR/DME, NDB and weather facilities with identifiers, positions, elevations, frequencies, effective dates and status where applicable. Track physical antenna models, operational references and signals separately. A GNSS procedure does not imply a ground station. Compare stock and candidate tuning, procedure lists, localizer and glide indications with the same aircraft and cycle. Test third-party navigation separately. Check datums and cycles before moving facilities.
 
-## 廊桥和其他交互
+## Stand and route geometry
 
-| 方案 | 选择依据 | 验收 |
+1. Verify stand charts, renumbering and pushback diagrams by effective date. Use rounded chart coordinates for identification. Locate the nosewheel stop from registered imagery and photographs. Record mutually exclusive stands so alternate lines do not become simultaneous spawns.
+2. Use one stand register for pavement numbers, lead-ins, stop bars, bridge and GSX references and `TaxiwayParking` name, number, suffix, index, true heading, type, radius and passenger access. Search for stale keys after renumbering. Match by position, direction and identity together.
+3. Normalize aircraft and scenery axes, units and rotation signs. For the target aircraft version, rotate vectors from its datum to the nosewheel and selected door into the stand frame. Compute `datum = nosewheel stop − rotated nosewheel vector` and `door = datum + rotated door vector`. Independently predict and measure the World Map spawn from the SDK parking reference. Compare wheel positions, door location and height under both parking methods before adjusting GSX stop offsets.
+4. Trace each `PARKING` connection to the runway. Check indices, curve tangency, direction limits, holding orientation and wingtip sweep. If all entries must pass a hold, confirm baseline reachability, remove holding nodes on a copy and identify any remaining route. Classify vehicle-only and special paths separately. See [audit_sdk.py options](tools.md) for ownership assumptions. Test backtracking and turning where no parallel taxiway exists. Undirected reachability cannot establish actual AI, ATC or vehicle routing.
+
+## Jetway integration
+
+Fit one [representative stand](models.md#representative-stand) before multiplying bridges. Remeasure each local pivot, fixed corridor axis, ground elevation difference and parked pose. Reusing another airport's stand-relative offset can fold the corridor back through itself.
+
+| Implementation | Use when | Required check |
 |---|---|---|
-| 固定廊道或静态桥 | 实际固定、用户只需外观，或临时隔离功能问题 | 不与原生活动段同位，不宣称可呼叫。 |
-| 原生活动桥 | 标准桥形态与行程可接受，目标为地勤可用 | 确认可用容器、位置、旋转基座和固定段，Airport 中 Jetway 与选定停车键对应，不能同时放独立静态替身。 |
-| 自制 SimObject | 真实桥型差异显著，具备制作与测试条件 | 模型、配置、行为模板、LOD、IK 与地勤整链编译后，再测运行。不要复制原生库资产。 |
+| Fixed corridor or static model | The structure is fixed, appearance alone is requested or isolating a fault | Avoid duplicating a stock moving section. Label noninteractive models explicitly. |
+| Native moving section | A supported shape and reach match the site | Verify the installed container such as `ASO_Jetway`, pivot, orientation, fixed interface and airport binding. Remove the static proxy. |
+| Custom SimObject | Distinct geometry warrants custom behavior and runtime testing is possible | Compile the model, configuration, behavior templates, LODs, IK and service binding together. Use original or authorized assets. |
 
-按目标 SDK 核实 Jetway Link 与桥座等高、原点和轴向。自制桥分别检查 `IK_MainHandle`、`IK_SecondaryHandle`、`IK_WheelsGroundLock`，门口高度、轮对中点、父节点与 LOD 同步、罩体行为及烘焙曲线。离线用实际机型的参考点到门位向量，按停车航向旋转到场景。扫描纵横偏移、舱门高度、载荷和航向误差。逐帧记录伸缩套合、旋转极限、门框穿入、轮胎接地、机翼和车辆净距，反向也测。失败需区分尺寸行程和运行绑定。
+### Mechanical and service checks
 
-禁用第三方替桥，逐站冷舱出生、原生呼叫、撤桥、再接桥、重载。随后单独启用匹配版本的 GSX 配置。按实际键匹配每站，核对机型、选定门、推出尾向与最终机头真航向、邻机、牵引车和固定物净空。自动吸附偏离路网时测试自由控制点。多站同时作业另验。GSX 配置作为可选文件，注明兼容范围及旧配置回退。
+| Symptom | Inspect first | Verification |
+|---|---|---|
+| Missing call or duplicate bridge | Compare the bridge register with active `Airport/Jetway` entries. Match `gateName`, `parkingNumber` and applicable suffix to parking keys. Inspect `passengerAccessType`, `SceneryObject/SimObject`, `containerTitle`, instance identity and availability. Registering an asset alone cannot bind it. | Identify the stock, project or injected owner of each turntable. For multiple bridges record target doors and intersecting sweeps. Check other stands before excluding airport-wide jetways. |
+| Folded corridor, twin pivots or floating seam | Measure the last fixed segment, pivot axis, opening and floor in world space. Share an AGL anchor or compensate for different ground elevations. Remove duplicate drums, trims and moving proxies from every level when the native asset supplies them. | Inspect the plan for reversals and columns, then the side for floor, base, wheels and slope. Calibrate the parked arm against the actual container. Placement heading alone may not describe the arm. |
+| Cabin detaches or jumps while moving | For a custom bridge inspect `IK_MainHandle`, `IK_SecondaryHandle` and `IK_WheelsGroundLock`. Compare skin parents, joint indices, inverse bind matrices, local axes and baked curves per level. | Reconstruct bind and intermediate poses in the same world frame. If a part alone inherits a moving parent, test a second transform. Compare source, export and readable owned output before editing the hierarchy. An offline match supports a hypothesis only. |
+| Short reach, nose collision or airborne wheels | Include cabin and canopy offsets in pivot-to-door reach. Compute joint travel from actual sleeve lengths, minimum engagement, lift, pitch and yaw limits. Increasing XML limits cannot extend the physical sections. | Sample extension and retraction for spawn and taxi-in, varying longitudinal and lateral offsets, yaw, payload and door height. Refine around limits. Distinguish intended overlap from collisions. Mark unknown native motion as estimated. |
 
-机库门、登机梯、闸机和其他互动设施同样列明触发来源、允许状态、运动包络、LOD 切换、重载复位和第三方冲突。仅能在查看器播放时标为动画样片。
+For authorized simulator tests, isolate replacement bridges and stairs. At each stand test cold spawn and taxi-in, call, seal, retract, reconnect and reload. Capture top and side views including nose, stop mark, pivot and fixed interface. Repeat with GSX enabled separately. For hangar doors, mobile stairs, gates and other mechanisms, record trigger, permitted states, swept volume, LOD transitions, reset behavior and add-on conflicts. Viewer playback establishes animation only.
+
+## GSX Pro
+
+1. **Author independently.** Use the accepted stand register, actual placements and documented operations. Respect reference restrictions and avoid reading or porting unauthorized profiles. Record the target scenery ID, version and GSX matching mode. ICAO matching can select a profile across different package names.
+2. **Separate operating and service companies.** Check actual operators for the target period independently of codeshares, handlers and caterers. Verify ICAO `airlinecodes` and available `handlingtexture` and `cateringtexture` values against the installed manual and rules. Record fallback liveries. Select bridge, bus, stairs, walking and disabled services per stand. Require operational evidence and a continuous safe route for walking.
+3. **Stage service.** Check section names, position and stop fields against the installed version. Model marshaller sightlines, baggage carts, belt loaders, catering trucks and tugs in the assembled scene. Check service, vehicle withdrawal, bridge retraction and push start separately. Static parking poses cannot validate dynamic dispatch.
+4. **Sweep pushback routes.** Record allowed directions, guide line, turn, endpoint and final **nose** heading in true degrees. Try free control points if automatic snapping departs from the intended path. Sweep fuselage, tips, tail and tug between poses against neighbors, fixed equipment, parked bridges, apron limits and shared endpoints. Log aircraft, location and obstacle at minimum clearance. Prioritize margins comparable to dimension or stop uncertainty for runtime tests.
+5. **Protect accepted behavior.** Parse INI strictly, checking duplicate keys, orphan stands and waypoint counts. Use [audit_gsx.py](../scripts/audit_gsx.py) with [declared expectations](tools.md) and compare protected fields for operator-only revisions. Check matching Python sidecar names and syntax without running unfamiliar code. Back up prior profiles, enable only the target under current GSX rules and test detection, guidance, service, push, disconnect and final heading. List compatibility, optional installation and rollback in the [release workflow](release.md).

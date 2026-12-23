@@ -1,33 +1,36 @@
 ---
 name: msfs-airport-scenery-development
-description: "为 Microsoft Flight Simulator 2024（MSFS 2024）开发、增强、移植经授权的机场地景或诊断机场包。用于机场实景与航图核查、地形与模型、投影道面、机场 XML、原生路网与廊桥、夜景、SDK 构建、实机回归和 Flightsim.to 发布准备。适用于单项修复或完整项目，不用于真实飞行决策、一般飞行操作或无授权的资产提取。"
+description: "Build, enhance or troubleshoot airport scenery for Microsoft Flight Simulator 2024, including authorized ports into MSFS 2024. Use for airport SDK projects, runway alignment, jetways, GSX profiles, simulator regressions and Community package reviews. Skip flight planning, aircraft systems and unrelated 3D work."
 ---
 
-# MSFS 2024 机场地景开发
+# MSFS 2024 airport scenery
 
-先确认用户要交付哪一层。只修一个缺陷时，从能复现它的最小场景开始。已有源工程优先沿用其编辑器、生成器、检查器和版本约定。没有实机时继续交付可编辑源、SDK 输入和可执行的测试步骤。
+## Establish the target
 
-## 先判定工作基线
+1. Identify the requested output, accepted baseline, active restrictions and evidence of the failure. Read project instructions, status, relevant commits, issues and test records. Follow the actual Project XML through package definitions and asset groups to the loaded variant. Resolve mismatches between the repository, installed files and handoff before editing.
+2. Protect local changes and accepted work. Reuse the project's generators and tools. For a defect, isolate one reproducible case. For a new airport, calibrate the runway and independent controls, then prove one runway entry and a representative stand before scaling up.
+3. Decide who supplies each affected layer. Record what to keep, replace and restore. Leave unobserved stock behavior unknown. Confirm rights for reference, derivation and redistribution separately. Use original or authorized assets only.
 
-1. 只读检查项目约定、Git 状态、远端历史、Issue、最新受验子目录、构建入口和产物记录。核对实际 Project → Package → AssetGroup → 场景/模型。根目录、最新日期、分支名和当前可用包可能不一致。不要覆盖未提交内容。
-2. 选择新建、增强或授权移植。确定还原时期、范围、观察机型、目标平台与发布权。把实测、来源明确、尺度估算、艺术推定和待核实分开。拒绝无权提取的部分，继续可独立完成的原创工作。
-3. 为地形、图像、建筑、路网、道面、灯、导航、廊桥逐层确定由原版、第三方依赖或本工程负责。没有原版回读时标为未知。先保留能工作的原生功能。任何覆盖均列出替代内容、验证和回退方法。
+## Load only the relevant resource
 
-## 按任务取用
-
-| 当前问题 | 只读相关章节 |
+| Task | Start here |
 |---|---|
-| 开工、资料、权利、底图、DEM、坐标、现行航空资料 | [立项与测量](references/survey.md) |
-| 航站楼、附属设施、GSE、人物、玻璃、LOD 和性能 | [模型与材质](references/models.md) |
-| 道面、标线、过渡、植被、原生重叠 | [地面与覆盖](references/surfaces.md) |
-| 机位、导航、AI、动态桥、GSX、交互设施 | [机场运行](references/operations.md) |
-| 原生灯、进近架、泛光、夜景、恶劣天气 | [灯光](references/lighting.md) |
-| 生成、编译、静帧、实机验收和故障定位 | [验证步骤](references/verification.md) |
-| 分支、评审、跨机交接、Community 和投稿 | [发布](references/release.md) |
-| 使用随附脚本和模板、按 SDK 版本查证 | [工具](references/tools.md) · [官方资料](references/sources.md) |
+| Plan or resume an airport, choose acceptance gates | [Workflow](references/workflow.md) |
+| Reproduce a reported fault and select a control | [Troubleshooting](references/troubleshooting.md) |
+| Establish sources, survey control, terrain and uncertainty | [Survey](references/survey.md) |
+| Model buildings, vehicles, static aircraft, materials and LODs | [Models](references/models.md) |
+| Align paint, pavement, transitions and exclusions | [Surfaces](references/surfaces.md) |
+| Integrate stands, routes, navigation, jetways or GSX | [Operations](references/operations.md) |
+| Place lights or diagnose night visibility | [Lighting](references/lighting.md) |
+| Inspect exports, builds, flight tests and regressions | [Verification](references/verification.md) |
+| Hand off sources, verify downloads or prepare Flightsim.to | [Release](references/release.md) |
+| Select scripts, inputs and templates | [Tool contracts](references/tools.md) |
+| Check current SDK or platform rules | [Primary sources](references/sources.md) |
 
-## 执行与验收
+## Execute and report
 
-完整项目先用一条短路线建立可比基线，覆盖跑道入口、滑行道、代表机位、廊桥和陆侧。先校准两端与三个非共线控制点，再做建筑和单个停机位样板。检查普通视距、近景和湿地后扩展全场。联调时一次只切换一层。自动化脚本仅辅助检查，执行前核对输入和输出。游戏启动、安装覆盖、上传和公开分发依当前授权与项目约定执行。
+Resolve resource paths relative to this file. Run bundled checks with Python 3.9+ and explicit project paths. Write outputs outside the skill. Use the existing workspace or initialize a fresh planning directory with `scripts/init_project.py`. Keep prior artifacts available for comparison.
 
-交付时逐项标注 **已制作 → 已导出 → 已编译 → 已安装 → 已实机验证 → 已发布**。每一级只写有证据的结论，列出当前提交、变体、生成入口、截图类型、已知风险和下一条可复现检查。不要因有截图、PR 合并、SDK 返回零或压缩包存在就跳过验收。
+Change one layer at a time. Check the exported or compiled result against independent evidence and repeat affected neighboring tests. Follow the user's authorization for builds that launch the simulator, installation, external uploads and publication. If a runtime check is unavailable, finish independent work and give a reproducible test.
+
+Report the exact variant, evidence, remaining uncertainty and rollback. Distinguish authored, exported, compiled, installed, simulator-tested and published states. Label offline previews. A successful build or merged change alone cannot establish runtime behavior. Never use these results for real-world navigation.

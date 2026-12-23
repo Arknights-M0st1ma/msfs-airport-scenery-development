@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import struct
+import unittest
 import zlib
 from pathlib import Path
 from zipfile import ZipFile
@@ -108,7 +109,7 @@ def rehearsal(d):
     for old,new,reason in [('type="TAXI"','type="CLOSED"','no local route'),
                            ('parkingNumber="8"','parkingNumber="9"','unresolved jetway'),
                            ('preset="test"','preset="unknown"','missing local light preset'),
-                           ('data="1 2 3 4"','data="1 2 3"','Invalid square heightmap')]:
+                           ('data="1 2 3 4"','data="1 2 3"','Invalid heightmap data')]:
         write(xml,scene.replace(old,new))
         reject(reason,sdk_check,reason)
     write(xml,scene)
@@ -143,6 +144,26 @@ def rehearsal(d):
     with ZipFile(out) as z:
         passed('isolated ZIP readback',len(z.namelist())==3 and z.testzip() is None)
     reject('no overwrite',lambda:pack(root,files,out),'already exists')
+    # Import only bundled suites, never discover tests under the user's input path.
+    from test_airport import Airport, Delivery, Services
+    import test_axis, test_controls, test_uv
+    suite=unittest.TestSuite()
+    loader=unittest.defaultTestLoader
+    for cls in (Airport, Delivery, Services):
+        suite.addTests(loader.loadTestsFromTestCase(cls))
+    for module in (test_axis, test_controls, test_uv):
+        suite.addTests(loader.loadTestsFromModule(module))
+    def case_ids(group):
+        for test in group:
+            if isinstance(test, unittest.TestSuite):
+                yield from case_ids(test)
+            else:
+                yield test.id()
+    added=list(case_ids(suite))
+    checks=unittest.TextTestRunner(verbosity=1).run(suite)
+    if not checks.wasSuccessful() or checks.skipped or checks.testsRun!=len(added):
+        raise RuntimeError('Incomplete extended regression checks')
+    cases.extend(added)
     result=dict(cases=cases,passed=len(cases),sdk_input=source,synthetic_hash=sha,
                 excluded=['SDK compilation','simulator and AI','GSX','actual visuals','publication'])
     write(d/'tests/results.json',result)
