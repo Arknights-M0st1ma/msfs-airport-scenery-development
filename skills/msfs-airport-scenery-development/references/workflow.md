@@ -21,7 +21,7 @@ These are [record IDs](../assets/gates.csv), independent of execution order. Mar
 | 05 Environment | Check clearance, transitions, LOD and cost in the whole scene. |
 | 08 GSX | Use accepted stands. Verify profiles, service sweeps and endpoints. |
 | 09 Export or build | Match [authorized inputs](tools.md#project-setup-and-sources), groups, resources, warnings and outputs. |
-| 10 Simulator | Batch applicable [routes](verification.md#simulator-and-flight-checks). Record each observed claim. |
+| 10 Simulator | Prepare applicable [routes](verification.md#simulator-and-flight-checks) for the user. Record only observed results. |
 | 11 Repair | Isolate one [failure](troubleshooting.md). Verify the fix and affected controls. |
 | 12 Delivery | Verify [inventory, permissions and restore](release.md#release-checks) for each destination. |
 
