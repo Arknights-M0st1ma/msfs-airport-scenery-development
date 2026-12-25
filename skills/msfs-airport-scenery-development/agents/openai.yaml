@@ -1,6 +1,6 @@
 interface:
   display_name: "MSFS 2024 Airport Scenery"
-  short_description: "Plan, build and verify MSFS 2024 airport scenery"
+  short_description: "Research, build and verify MSFS 2024 airport scenery"
   default_prompt: "Use $msfs-airport-scenery-development to assess the airport brief and permitted inputs, implement the requested scope and report verified results and remaining risks."
 
 policy:

@@ -15,7 +15,7 @@ def create(target, mode, ident=None):
     for name in ('evidence/private', 'source/models', 'source/textures', 'source/gis',
                  'source/airport', 'sdk', 'tests', 'builds', 'release'):
         (target/name).mkdir(parents=True)
-    for name, sub in [('evidence.csv','evidence'), ('facilities.csv','source/airport'),
+    for name, sub in [('evidence.csv','evidence'), ('needs.csv','evidence'), ('facilities.csv','source/airport'),
                       ('ownership.csv','source/airport'), ('test-runs.csv','tests'),
                       ('assets.csv','source'), ('gates.csv','tests'), ('regression.csv','tests'),
                       ('release.md','release')]:

@@ -1,0 +1,13 @@
+id,module,object,decision,priority,kind,status,evidence_ids,summary,next_action
+OPS,operations,Airport status and publications,Confirm identity operations charts restrictions and layout,high,current,gap,,Unverified,Check authority and operator revisions
+GEO,terrain,Geographic control,Register imagery elevations DEM and datums,high,reference,gap,,Missing controls,Locate dated survey and independent anchors
+BLD,primary,Principal buildings,Fit footprints heights facades interiors and signs,high,reference,gap,,Missing views,Map elevations and passenger approaches
+AUX,secondary,Secondary buildings,Identify volumes uses openings and clearances,normal,reference,gap,,Missing inventory,Map outbuildings and service access
+AIR,airfield,Movement areas,Resolve pavement routes stands holds and stops,high,reference,gap,,Missing layout,Reconcile charts imagery and ground views
+MRK,markings,Paint and signs,Resolve local rules lettering colors and wear,high,reference,gap,,Missing detail,Check local standards and cockpit views
+JTW,jetways,Boarding equipment,Identify types interfaces travel limits and appearance,normal,reference,gap,,Unknown equipment,Check stand views and drawings
+LGT,lighting,Airfield apron and buildings,Locate fittings and assess night coverage,high,reference,gap,,Missing night views,Pair daylight fixtures with cockpit and exterior views
+ENV,environment,Site perimeter and vehicles,Match access roads parking vegetation traffic and props,normal,reference,gap,,Unknown surroundings,Check approach and landside views
+NAV,navigation,Procedures and facilities,Verify navigation cycle published aids and status,high,current,gap,,Unverified,Check effective charts data and notices
+GSX,gsx,Ground services,Identify operators stand usage and push routes,normal,reference,gap,,Unverified services,Check handling and movement evidence
+MAT,materials,External assets,Clear reusable models textures and other inputs,normal,material,gap,,Unresolved uses,Check grants and permitted files or use originals

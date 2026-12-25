@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from audit_evidence import audit
 from geo_check import check
+from init_project import create
 
 
 HERE = Path(__file__).resolve().parent
@@ -263,6 +264,130 @@ class References(unittest.TestCase):
                 self.assets.write_text(content, encoding='utf-8')
                 with self.assertRaises(ValueError):
                     audit(self.ledger, related=[self.assets])
+
+
+    def plan(self, changes=None, extra=None):
+        self.needs = self.ledger.parent/'needs.csv'
+        with (HERE.parent/'assets/needs.csv').open(encoding='utf8', newline='') as source:
+            rows = list(csv.DictReader(source))
+        with self.needs.open('w', encoding='utf8', newline='') as f:
+            writer = csv.DictWriter(f, rows[0].keys())
+            writer.writeheader()
+            for row in rows:
+                values = (changes or {}).get(row['module'], {})
+                if values is not None:
+                    row.update(status='na', summary='Outside requested scope', next_action='')
+                    writer.writerow({**row, **values})
+            if extra:
+                writer.writerow({**row, **extra})
+
+    def handoff(self):
+        return audit(self.ledger, handoff=self.needs, as_of='2000-01-15')
+
+    def test_handoff_new_and_incomplete(self):
+        create(self.ledger.parent/'new', 'new')
+        root = self.ledger.parent/'new/evidence'
+        args = ('audit_evidence.py', root/'evidence.csv', '--handoff', root/'needs.csv')
+        self.assertEqual(cli(*args).returncode, 2)
+        run = cli(*args, '--as-of', '2000-01-15')
+        self.assertEqual(run.returncode, 1, run.stderr)
+        self.assertEqual(len(json.loads(run.stdout)['modules']), 12)
+        planned = root/'needs.csv'
+        planned.write_text(planned.read_text(encoding='utf8').replace(',gap,', ',na,'), encoding='utf8')
+        report = audit(root/'evidence.csv', handoff=planned, as_of='2000-01-15')
+        self.assertIn('template summary', report['blocked'][0])
+        self.plan({'terrain': None})
+        issues = self.handoff()['blocked']
+        self.assertIn('terrain missing reference need', issues)
+        self.assertIn('No ready needs', issues)
+        self.plan(extra=dict(id='ops'))
+        with self.assertRaisesRegex(ValueError, 'duplicate ID'):
+            self.handoff()
+
+    def test_handoff_current_and_open_period(self):
+        self.plan({'navigation': dict(status='ready', evidence_ids='A', summary='Aid status verified')})
+        chart = dict(id='A', category='chart', method='Authority index', published_date='1999-12-31',
+                     effective_from='2000-01-01', effective_to='2000-01-15', accessed_date='2000-01-17')
+        for changes in ({}, dict(effective_to='', verified_through='2000-01-16')):
+            self.write_ledger({**chart, **changes})
+            self.assertEqual(self.handoff()['blocked'], [])
+        for changes in (dict(category='photo'), dict(method=''), dict(published_date=''),
+                        dict(effective_to=''), dict(effective_from=''), dict(effective_to='2000-01-14'),
+                        dict(published_date='2000-01-16'), dict(accessed_date='1999-12-01'),
+                        dict(effective_to='', verified_through='2000-01-18'),
+                        dict(effective_to='2000-01-10', verified_through='2000-01-16')):
+            self.write_ledger({**chart, **changes})
+            with self.subTest(change=changes):
+                self.assertEqual(self.handoff()['modules']['navigation']['gaps'], ['NAV'])
+
+    def test_handoff_lookup_consistency(self):
+        self.plan({'operations': dict(status='ready', evidence_ids='A', summary='Hours confirmed')})
+        source = dict(id='A', category='operations', method='Authority index', published_date='1999-12-20',
+                      effective_from='2000-01-01', accessed_date='2000-01-17', verified_through='2000-01-15')
+        for end, valid in [('2000-01-15', True), ('2000-01-14', False), ('2000-01-18', False)]:
+            self.write_ledger({**source, 'verified_through':end})
+            report = audit(self.ledger, find='sample', as_of='2000-01-15')
+            self.assertEqual(report['windows_checked'], 1)
+            self.assertEqual(not report['blocked'], valid)
+            self.assertEqual(not self.handoff()['blocked'], valid)
+        self.plan({'primary': dict(status='ready', evidence_ids='A', summary='Door count')})
+        self.write_ledger(dict(id='A', category='video', accessed_date='2000-01-15'))
+        self.assertIn('missing video', self.handoff()['blocked'][0])
+
+    def test_handoff_mixed_readiness(self):
+        self.write_ledger(dict(id='A', category='video', use_scope='reference', view_or_page='00:31',
+                               source_uri='https://example.invalid/view', accessed_date='2000-01-15'),
+                          dict(id='B', use_scope='unknown', local_file='missing'))
+        ready = dict(status='ready', evidence_ids='A', summary='Confirmed view')
+        self.plan({'lighting': ready}, extra=dict(id='ice', module='seasonal', kind='reference', **ready))
+        run = cli('audit_evidence.py', self.ledger, '--handoff', self.needs, '--as-of', '2000-01-15')
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)['modules']['seasonal']['ready'], ['ice'])
+        self.plan({'lighting': ready, 'materials': ready, 'secondary': ready,
+                   'terrain': dict(status='conflict', evidence_ids='a;B', next_action='Obtain survey'),
+                   'jetways': dict(status='ready', evidence_ids='missing')})
+        with patch('audit_evidence.lookup_file', return_value='metadata_only') as lookup:
+            result = self.handoff()
+            self.assertEqual(lookup.call_count, 2)
+        self.assertEqual(result['modules']['lighting']['ready'], ['LGT'])
+        for module in ('materials', 'terrain', 'jetways'):
+            self.assertTrue(result['modules'][module]['gaps'])
+        self.plan({'primary': dict(status='conflict', evidence_ids='A;a')})
+        issues = self.handoff()['blocked'][0]
+        self.assertIn('both conflicting claims', issues)
+        self.assertIn('next_action', issues)
+
+    def test_module_intake(self):
+        self.write_ledger(dict(id='A', category='video', use_scope='reference', view_or_page='01:43:20',
+                               accessed_date='2000-01-12', permission_record='private credit note'),
+                          dict(id='B', category='photo', accessed_date='2000-01-13', local_file='missing'))
+        ready = dict(status='ready', evidence_ids='a', summary='Opaque canopy')
+        self.plan({'primary': ready, 'terrain': dict(ready, evidence_ids='B')})
+        with patch('audit_evidence.lookup_file', return_value='metadata_only') as lookup:
+            report = audit(self.ledger, handoff=self.needs, module='primary', as_of='2000-01-15')
+            self.assertEqual(lookup.call_count, 1)
+        self.assertFalse(report['blocked'])
+        self.assertEqual(report['decisions']['BLD']['sources'], ['A'])
+        self.assertEqual(list(report['sources']), ['A'])
+        self.assertNotIn('private credit note', json.dumps(report))
+        self.assertTrue(audit(self.ledger, handoff=self.needs, module='terrain', as_of='2000-01-15')['blocked'])
+        with self.assertRaises(ValueError):
+            audit(self.ledger, handoff=self.needs, module='typo', as_of='2000-01-15')
+
+    def test_handoff_material_cache_and_grant(self):
+        self.plan({'materials': dict(status='ready', evidence_ids='A', summary='For authoring')})
+        (self.ledger.parent/'image.bin').write_bytes(b'fixture')
+        item = dict(id='A', category='texture', accessed_date='2000-01-01', use_scope='licensed',
+                    attribution='credit', permission_record='grant', terms_uri='urn:license',
+                    permitted_uses='author', local_file='image.bin', sha256=hashlib.sha256(b'fixture').hexdigest())
+        self.write_ledger(item)
+        self.assertEqual(self.handoff()['blocked'], [])
+        for changes in (dict(sha256=''), dict(sha256='1'*64), dict(local_file='missing'),
+                        dict(local_file='', sha256=''), dict(permitted_uses='runtime'),
+                        dict(permission_record=''), dict(confidence='unverified')):
+            self.write_ledger({**item, **changes})
+            with self.subTest(change=changes):
+                self.assertEqual(self.handoff()['modules']['materials']['gaps'], ['MAT'])
 
 
 if __name__ == '__main__':

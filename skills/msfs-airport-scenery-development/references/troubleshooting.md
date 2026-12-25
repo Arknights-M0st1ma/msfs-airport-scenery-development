@@ -16,6 +16,7 @@ Match the loaded variant, view, location, action and add-ons. Change one variabl
 | Blocked entry or stepped lines | Cut sections across final triangles. For simultaneous steps compare projection origins | Cut the full stripe or share boundary samples. Recheck intentional continuity |
 | Distant white vehicles | Force each LOD and inspect material, UV set and atlas sampling | Restore dropped mapping. If intact, inspect quantization, mip bleed and streaming |
 | Lights drift off pavement | Compare independent thresholds, extensions, paint, active runway and nav source | Correct the measured failing layer. Test mesh and light axes independently |
+| Bright lamps, dark apron or facade | Compare [receiving surfaces](lighting.md#aim-floodlights-and-light-buildings), sightlines and matched cockpit and exterior views | Restore missing or obstructed beams and LOD bindings before raising intensity |
 | Smooth samples, rough taxi | Trace both wheels beyond center samples. Isolate auto-grade, deformation, TIN and rectangle edges | Check loaded transitions and actual outer turning surfaces before changing grade |
 | Floating lens or missing rows | Separate ground, feet, optical origin, support plane and preset. Change view and time | Recompute legs and optical height after grading. Exclude designed gaps before adding lights |
 | Build succeeds but content missing | Inspect the same-run report, active groups and loaded path | Check alias resolution for inheritance or starts and nav links for replacement |

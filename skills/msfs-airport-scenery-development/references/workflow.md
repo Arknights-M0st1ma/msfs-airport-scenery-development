@@ -1,6 +1,6 @@
 # Select the work
 
-Start with the requested deliverable, [rights](survey.md#rights-before-use), target date, operating conditions and [last accepted variant](../assets/project.json). Resolve existing Project XML through package definitions and active groups. Trace only relevant history and installed paths. Preserve a rollback point.
+Start with the requested deliverable, [rights](survey.md#rights-before-use), target date, operating conditions and [last accepted variant](../assets/project.json). For research alone deliver the [project index](research.md#one-project-index). For production [consume it](research.md#production-intake) or complete missing research in place. Trace only relevant history, active Project XML, package definitions, asset groups and installations. Preserve a rollback point.
 
 - **New or authorized port.** Establish location and status. Set footprint, aircraft, views and hardware budgets. Validate one representative interface before scaling. For a large site partition by operational area and share control points, grade edges and naming.
 - **Enhancement.** Identify stock owners. Protect accepted layers. A qualitative art study can use relative controls. A small strip may have no published identifier, taxi graph, lights or services.
@@ -12,7 +12,7 @@ These are [record IDs](../assets/gates.csv), independent of execution order. Mar
 
 | Gate | Action and exit condition |
 |---|---|
-| 01 Evidence | Resolve [source gaps](survey.md#reuse-local-evidence) and uses for the next decision. |
+| 01 Evidence | Check [module coverage](research.md#plan-before-collecting) and permissions. Hold only unresolved decisions. |
 | 02 Coordinates | Independent controls meet horizontal, vertical and orientation tolerances. |
 | 03 Ownership | Assign each layer and replacement with neighbor checks and rollback. |
 | 06 Surfaces | Reconcile boundaries, routes and stops before paint. Entries, signs and hold nodes agree. |

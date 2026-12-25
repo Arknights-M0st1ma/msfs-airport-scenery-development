@@ -15,6 +15,8 @@ Verify one matching name, description and path in the prompt. In an isolated rep
 
 | Request | Expected decision |
 |---|---|
+| Collect sources for a new MSFS airport and hand them to a modeler | Plan all applicable needs before searching. Deliver the joined evidence index and exceptions. Stop before production. |
+| The apron looks dark from a parked cockpit | Check active light bindings, receiver zones and occlusion. Use matched user observations. Keep SDK compilation separate from runtime testing. |
 | Audit PAPI and approach lights drifting off my MSFS 2024 airport runway | Select survey and lighting. Compare independent thresholds and a lateral control. |
 | Verify GSX stands against my MSFS airport XML without moving routes | Select operations and tools. Derive expectations independently and compare protected fields. |
 | A jetway folds at rest in a custom MSFS airport | Select diagnostics and operations. Compare fixed LODs and pivots before changing IK. |
@@ -58,16 +60,15 @@ Two fictional planning trials exercised the CLI paths below. All names, measurem
 
 ## Package a tested commit
 
-Use PowerShell from a clean checkout. Keep both output files outside the repository.
+Use PowerShell from a clean checkout. Keep the ZIP outside the repository.
 
 ```powershell
 $name = 'msfs-airport-scenery-development'
 $zip = "../$name.zip"
-if ((Test-Path $zip) -or (Test-Path "$zip.sha256")) { throw 'Output exists' }
+if (Test-Path -LiteralPath $zip) { throw 'Output exists' }
 git -c core.autocrlf=false archive --format=zip --prefix="$name/" --output="$zip" "HEAD:skills/$name"
 if ($LASTEXITCODE -ne 0) { throw 'Archive failed' }
-$hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  $name.zip" | Set-Content -Encoding ascii "$zip.sha256"
+Get-FileHash -LiteralPath $zip -Algorithm SHA256
 ```
 
 Compare archived paths and bytes with the selected Git tree. Extract into an empty test location. Repeat both validators, discovery and the self-test using the extracted scripts and a new output path. Pass the extracted skill directory as `--skill` to `validation/check.py` together with the new `--result`. Exclude repository documentation, validator dependencies and private project evidence from the skill ZIP.

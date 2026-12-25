@@ -1,19 +1,22 @@
 # Offline tools
 
-Python 3.9+ standard library. Keep scripts together and run from the skill root on [permitted inputs](survey.md#rights-before-use) only. Replace example paths. Write outputs to the project. Use `-X utf8` when needed. Checks return JSON. Inspect warnings and omissions even on success. Only initialization, rig generation, self-tests and `--zip` write directly.
+Python 3.9+ standard library. Keep scripts together and run from the skill root on [permitted inputs](survey.md#rights-before-use) only. Replace example paths. Write outputs to the project. Use `-X utf8` when needed. Checks return JSON. Inspect warnings and omissions even on success. Only initialization, model generation, self-tests and `--zip` write directly.
 
-[Setup and evidence](#project-setup-and-sources) · [Survey](#coordinate-checks) · [SDK and terrain](#sdk-inputs) · [UV](#lod-and-uv-checks) · [Jetways](jetways.md#tools) · [GSX](#gsx-profiles) · [Package](#community-packages) · [Delivery](#delivery-receipts) · [Regression](#test-selection)
+[Setup and evidence](#project-setup-and-sources) · [Survey](#coordinate-checks) · [SDK and terrain](#sdk-inputs) · [UV](#lod-and-uv-checks) · [Floodlights](lighting.md#floodlight-tools) · [Jetways](jetways.md#tools) · [GSX](#gsx-profiles) · [Package](#community-packages) · [Delivery](#delivery-receipts) · [Regression](#test-selection)
 
 ## Project setup and sources
 
 ```sh
 python -B scripts/init_project.py ../work --mode new
+python -B scripts/audit_evidence.py ../work/evidence/evidence.csv --handoff ../work/evidence/needs.csv --as-of 2026-01-15
+python -B scripts/audit_evidence.py ../work/evidence/evidence.csv --handoff ../work/evidence/needs.csv --as-of 2026-01-15 --module lighting
 python -B scripts/audit_evidence.py ../work/evidence/evidence.csv --find apron --as-of 2026-01-15
 python -B scripts/audit_evidence.py ../work/evidence/evidence.csv --related ../work/source/airport/facilities.csv
 python -B scripts/audit_evidence.py ../work/evidence/evidence.csv --assets ../work/source/assets.csv --use runtime
 ```
 
-- Initialize an unused directory in `new`, `enhance` or `port`. Supply only a verified `--ident`. Adapt existing records in place.
+- Initialize an unused directory in `new`, `enhance` or `port`. Supply only a verified `--ident`. For older projects copy the [needs template](../assets/needs.csv) and append missing `category` and `verified_through` columns to the ledger.
+- For [handoff](research.md#production-intake) replace the example date with the project epoch. `--handoff` checks the plan, exact IDs, declared currency, rights and linked ready files. Read `modules` for ready, excluded and gap IDs and `blocked` for causes. Exit 1 leaves affected decisions open. Exit 2 means invalid input. A clean audit cannot establish real coverage or supersession.
 - Search the [ledger](../assets/evidence.csv) by ID, subject, claim, view, author, URI, path or hash. Zero matches proves nothing. Omit selectors for a full ledger audit. Keep local files under the ledger directory. Document cache rights in `permission_record` for references. Inspect dates, confidence, review flags and hashes. `--as-of` checks declared inclusive ISO date ranges. Incomplete or expired windows block. Capture dates alone establish no currency.
 - `--related` audits the entire ledger and resolves links without certifying use. Triage unrelated failures separately. For actual ingredients use `--assets` with a scoped [asset table](../assets/assets.csv). Separate observations in `evidence_ids` from all embedded or transformed inputs in `material_ids`, including originals. Separate IDs and uses with semicolons. Repeat the table flag for more files.
 - Run once per action with `--use author` (include in work), `modify`, `runtime`, `source` or `publicity`. Each input needs `own` or `licensed`, source URI, author, a creation or grant record in `permission_record` and that action in `permitted_uses`. Record terms and attribution for licenses and dependencies. Strict mode checks linked records only. Reconcile actual files and grants independently. Blocked exits 1, bad input 2.
