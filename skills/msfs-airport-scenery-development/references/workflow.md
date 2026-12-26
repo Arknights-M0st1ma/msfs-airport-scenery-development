@@ -27,6 +27,22 @@ These are [record IDs](../assets/gates.csv), independent of execution order. Mar
 
 Before detail and again on integration, review approaches, airport plan, taxi sightlines and passenger views. Check scale, skyline, grade, landside access, vegetation, sightlines and frame cost together. Prioritize operational errors and visible discontinuities over hidden detail. Use the local authority, operator and actual site for standards, architecture, signs, climate and traffic.
 
+## Subagent reasoning effort
+
+When creating each subagent, choose the lowest effort that can reliably deliver the required quality. Weigh complexity, risk, uncertainty and verification cost. Avoid defaulting every task to the lead agent's highest setting.
+
+| Effort | Typical work |
+|---|---|
+| Low / Light | Batch downloads, file organization, format conversion, simple extraction |
+| Medium | Routine research, classification, summaries, standard production, well-defined local edits |
+| High | Complex cross-checks, geometry calculations, detailed modeling, code changes, difficult troubleshooting |
+| Extra High | Root causes of complex bugs, conflicting evidence, system design, cross-module coordination |
+| Max | Exceptional technical challenges, critical architecture decisions, major quality risks, final integrated review |
+
+Specify scope, intended effort, deliverable, acceptance criteria and verification in each assignment. Set the runtime's supported effort parameter at creation when available. If unavailable, control depth through task decomposition and verification. Never claim a configuration change that did not occur.
+
+Escalate promptly when work stalls, results disagree or checks repeatedly fail. Use an independent higher-effort reviewer when warranted. Protect quality and overall efficiency. Never cut quality to save quota or repeat reasoning just to spend it.
+
 ## Resume and stop
 
 Run disjoint research, art and checks concurrently against frozen inputs. Serialize shared XML, atlas, package, installation and [preview](models.md#blender-previews) writes. No routine stage approvals.
