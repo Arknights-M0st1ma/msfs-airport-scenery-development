@@ -146,13 +146,13 @@ def rehearsal(d):
     reject('no overwrite',lambda:pack(root,files,out),'already exists')
     # Import only bundled suites, never discover tests under the user's input path.
     from test_airport import Airport, Delivery, Services
-    import test_axis, test_controls, test_uv, test_triage, test_floodlights
+    import test_axis, test_controls, test_uv, test_triage, test_floodlights, test_airfield_alignment
     import test_jetway_fleet, test_jetway_mesh, test_jetway_reach, test_jetway_rig
     suite=unittest.TestSuite()
     loader=unittest.defaultTestLoader
     for cls in (Airport, Delivery, Services):
         suite.addTests(loader.loadTestsFromTestCase(cls))
-    for module in (test_axis, test_controls, test_uv, test_triage, test_floodlights,
+    for module in (test_axis, test_controls, test_uv, test_triage, test_floodlights, test_airfield_alignment,
                    test_jetway_fleet, test_jetway_mesh, test_jetway_reach, test_jetway_rig):
         suite.addTests(loader.loadTestsFromModule(module))
     def case_ids(group):

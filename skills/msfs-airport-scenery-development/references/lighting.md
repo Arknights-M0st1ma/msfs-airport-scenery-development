@@ -2,6 +2,8 @@
 
 ## Assign each system an owner
 
+For an integration or a mismatch, establish [which runway generates the lights](alignment.md) and which objects provide their visible equipment before tuning.
+
 Use the [survey frame](survey.md). Per direction record evidence, extent, color, spacing, intensity, schedule, outages and native or custom control. Preserve working systems when uncertain. A dark photo cannot confirm absence.
 
 | System if present | Check |

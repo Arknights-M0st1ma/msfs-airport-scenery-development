@@ -8,6 +8,8 @@ Check [rights before access](skills/msfs-airport-scenery-development/references/
 
 ## Install one copy
 
+Version 1.4 adds an [airfield integration check](skills/msfs-airport-scenery-development/references/alignment.md) and an offline comparison of signed offsets at both runway ends. Existing records remain compatible.
+
 **Current source.** Copy the entire [skill directory](skills/msfs-airport-scenery-development) from one tested commit. Keep the directory name. For Codex, use `.agents/skills/msfs-airport-scenery-development/` inside the target repository, or `$HOME/.agents/skills/msfs-airport-scenery-development/` for one user. Other clients may use different discovery roots. The repository's own `skills/` folder is a distribution source. Copy only its named child, including scripts, assets, references and optional Codex metadata.
 
 **Tagged version.** Download `msfs-airport-scenery-development.zip` from the [latest release](https://github.com/Arknights-M0st1ma/msfs-airport-scenery-development/releases/latest) or [build it from a tested commit](validation/README.md#package-a-tested-commit). Use the named installable asset. Run the following PowerShell commands from the download directory after selecting your active skills root.

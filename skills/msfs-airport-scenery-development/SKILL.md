@@ -10,6 +10,7 @@ description: "Research, build, improve, diagnose or package MSFS 2024 airport sc
 - **Testing and visual acceptance.** Never launch MSFS 2024 independently for any other purpose. Never use a build session for previews, screenshots, visual checks or tests. The user handles visual acceptance and all in-simulator tests, including functional and performance tests, unless they explicitly delegate them. A successful build never counts as an in-simulator pass.
 - For [research or handoff](references/research.md), index evidence by production decision. Stop after collection if requested. In production reuse verified findings and resolve only critical gaps.
 - Resume the accepted variant. Choose scope by risk, site and local evidence. Reuse [tools](references/tools.md) first, extend next, write new code only for gaps. Work independently on reversible changes. Parallelize independent tasks.
+- For airfield integration, ownership changes or reported drift, [reconcile the active layers and both ends](references/alignment.md). Retain working navigation. Check surviving stock features and missing aids as well as duplicates.
 - Read only the sections needed. Resolve links here and write outside the skill. Check statically first. Limit [renders](references/models.md#blender-previews) to unresolved visual needs.
 
 [Plan or resume](references/workflow.md) |

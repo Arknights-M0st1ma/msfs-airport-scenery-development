@@ -30,6 +30,8 @@ python -B scripts/check_axis.py ../work/tests/samples.json --summary
 
 Use WGS84 [latitude, longitude] degrees and local ECEF tangent projections within 10 km and below 85° absolute latitude. Recheck legacy linear-scale calibrations. Check heights separately.
 
+Use the [two-end comparison](alignment.md#compare-independent-point-sets) for separate expected and measured files, per-end signed offsets and missing or extra point IDs.
+
 - **Controls.** Pass the `coordinates` object with origin, true axis degrees, optional ordered `axis_endpoints` and points with unique ID and `lat_lon`. Calibration requires three distinct non-collinear controls with independent `expected_m` [along, right] and `tolerance_m`. Omit the flag for conversion. `tested: 0` verifies nothing.
 - **Runway.** Use the [axis example](survey.md#axis-residuals) and lateral control. Summary keeps groups and five largest failures.
 

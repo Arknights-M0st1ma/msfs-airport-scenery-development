@@ -1,7 +1,7 @@
 {
   "python": "3.12.14",
   "fixture": "synthetic",
-  "passed": 141,
+  "passed": 147,
   "cases": [
     "refuse second initialization",
     "init enhance",
@@ -121,6 +121,12 @@
     "test_floodlights.Floodlights.test_reject_invalid_beam",
     "test_floodlights.Floodlights.test_shared_receivers_and_bounds",
     "test_floodlights.Floodlights.test_throw_incidence_and_occlusion",
+    "test_airfield_alignment.TestAirfieldAlignment.test_bad_inputs",
+    "test_airfield_alignment.TestAirfieldAlignment.test_both_ends_and_shuffled_observations",
+    "test_airfield_alignment.TestAirfieldAlignment.test_cli_read_only_and_exit_status",
+    "test_airfield_alignment.TestAirfieldAlignment.test_incomplete_or_surplus_evidence",
+    "test_airfield_alignment.TestAirfieldAlignment.test_planar_tolerance_and_shifted_threshold",
+    "test_airfield_alignment.TestAirfieldAlignment.test_wrong_side_and_station_at_reciprocal_end",
     "test_jetway_fleet.Fleet.test_cli_coverage",
     "test_jetway_fleet.Fleet.test_datum_units_and_normal",
     "test_jetway_fleet.Fleet.test_errors_do_not_copy_config_lines",
